@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requirePatient, patientAuthStatus } from "@/lib/line/patient-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { RISK_MODEL_STATUS, validateRiskAssessment } from "@/lib/risk-assessment";
+import { calculateThaiCVRisk, RISK_MODEL_STATUS, THAI_CV_MODEL, validateRiskAssessment } from "@/lib/risk-assessment";
 
 export const runtime = "nodejs";
 
@@ -12,9 +12,10 @@ export async function POST(request: Request) {
   if (!parsed.ok) return NextResponse.json({ ok: false, error: parsed.error }, { status: 422 });
 
   const input = parsed.data;
+  const score = process.env.THAI_CV_RISK_APPROVED === "true" ? calculateThaiCVRisk(input) : null;
+  const modelStatus = score === null ? RISK_MODEL_STATUS : "calculated";
   const supabase = createAdminClient();
-  const { data, error } = await supabase.from("risk_assessments").insert({
-    patient_id: patient.identity.patientId,
+  const assessment = {
     age: input.age,
     sex: input.sex,
     smoker: input.smoker,
@@ -24,18 +25,24 @@ export async function POST(request: Request) {
     waist_cm: input.mode === "nonlab" ? input.waist : null,
     height_cm: input.mode === "nonlab" ? input.height : null,
     total_cholesterol_mg_dl: input.mode === "lab" ? input.totalCholesterol : null,
-    model_status: RISK_MODEL_STATUS,
+    score,
+    model_version: score === null ? null : THAI_CV_MODEL,
+    model_status: modelStatus,
     consent: true
-  }).select("id").single();
-  if (error || !data) return NextResponse.json({ ok: false, error: "insert_failed" }, { status: 500 });
+  };
+  const { data: id, error } = await supabase.rpc("replace_risk_assessment", {
+    p_patient_id: patient.identity.patientId,
+    p_assessment: assessment,
+    p_baseline_perception: input.baselinePerception
+  });
+  if (error || typeof id !== "string") return NextResponse.json({ ok: false, error: "insert_failed" }, { status: 500 });
 
-  await supabase.from("risk_perceptions").insert({ assessment_id: data.id, baseline_perception: input.baselinePerception });
   await supabase.from("audit_logs").insert({
     actor_role: null,
     action: "risk_assessment_inputs_recorded",
     entity_type: "risk_assessment",
-    entity_id: data.id,
-    after_data: { model_status: RISK_MODEL_STATUS, assessment_mode: input.mode }
+    entity_id: id,
+    after_data: { model_status: modelStatus, assessment_mode: input.mode }
   });
-  return NextResponse.json({ ok: true, id: data.id, modelStatus: RISK_MODEL_STATUS, score: null }, { status: 202 });
+  return NextResponse.json({ ok: true, id, modelStatus, score }, { status: score === null ? 202 : 201 });
 }

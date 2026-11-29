@@ -31,6 +31,7 @@ export function RiskAssessmentFlow() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
+  const [score, setScore] = useState<number | null>(null);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((current) => ({ ...current, [key]: value }));
   const go = (next: Step) => { setError(""); setStep(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
@@ -45,7 +46,7 @@ export function RiskAssessmentFlow() {
   function health(event: FormEvent) {
     event.preventDefault();
     const sbp = Number(form.sbp);
-    if (!form.sex || !form.smoker || !form.diabetes || !Number.isInteger(sbp) || sbp < 70 || sbp > 250) return setError("กรุณากรอกข้อมูลให้ครบ และตรวจค่าความดันตัวบน (70–250 mmHg)");
+    if (!form.sex || !form.smoker || !form.diabetes || !Number.isInteger(sbp) || sbp < 70 || sbp > 220) return setError("กรุณากรอกข้อมูลให้ครบ และตรวจค่าความดันตัวบน (70–220 mmHg)");
     go("mode");
   }
 
@@ -70,7 +71,9 @@ export function RiskAssessmentFlow() {
       const body = await response.json();
       if (response.status === 401 || response.status === 403) { window.location.replace("/liff/link?destination=risk-assessment"); return; }
       if (!response.ok) throw new Error(body.error ?? "save_failed");
-      setAssessmentId(body.id); go("result");
+      setAssessmentId(body.id);
+      setScore(typeof body.score === "number" ? body.score : null);
+      go("result");
     } catch { setError("บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้งหรือติดต่อเจ้าหน้าที่"); }
     finally { setSaving(false); }
   }
@@ -133,12 +136,18 @@ export function RiskAssessmentFlow() {
 
       {step === "review" && <>{header("ตรวจทานข้อมูลก่อนประเมิน", "ข้อมูลต้องครบและถูกหน่วย จึงจะส่งให้โมดูลที่ผ่านการรับรองได้")}
         <dl className="risk-summary"><div><dt>อายุ</dt><dd>{form.age} ปี</dd></div><div><dt>เพศ</dt><dd>{form.sex === "female" ? "หญิง" : "ชาย"}</dd></div><div><dt>สูบบุหรี่</dt><dd>{form.smoker === "yes" ? "สูบ" : "ไม่สูบ"}</dd></div><div><dt>เบาหวาน</dt><dd>{form.diabetes === "yes" ? "เป็น" : "ไม่เป็น"}</dd></div><div><dt>ความดันตัวบน</dt><dd>{form.sbp} mmHg</dd></div><div><dt>ข้อมูลเพิ่มเติม</dt><dd>{form.mode === "lab" ? `Total cholesterol ${form.totalCholesterol} mg/dL` : `รอบเอว ${form.waist} ซม. / สูง ${form.height} ซม.`}</dd></div></dl>
-        <Notice tone="warn"><strong>ระบบยังไม่คำนวณคะแนน</strong><br />ยังไม่มีสูตรหรือบริการ Thai CV Risk รุ่นจริงที่หน่วยบริการรับรอง จึงจะบันทึกเฉพาะข้อมูลและไม่สร้างตัวเลขสมมติ</Notice>
         <label className="risk-consent"><input type="checkbox" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} /><span>ยินยอมให้ใช้ข้อมูลนี้เพื่อประเมินความเสี่ยงและติดตามการดูแลตามวัตถุประสงค์ที่แจ้ง</span></label><p className="form-error">{error}</p>
         <button className="button primary wide risk-action" disabled={saving} onClick={submitAssessment}>{saving ? "กำลังบันทึก…" : "ยืนยันและบันทึกข้อมูล"}</button></>}
 
-      {step === "result" && <>{header("ข้อมูลได้รับการบันทึกแล้ว", "จะไม่แสดงคะแนนจนกว่าจะเชื่อมโมดูล Thai CV Risk ที่ผ่านการรับรอง")}
-        <section className="risk-card risk-result-pending"><ShieldCheck /><h2>ยังไม่มีผลคะแนน</h2><p>รหัสรายการ {assessmentId?.slice(0, 8)}… ข้อมูลไม่สูญหายและไม่มีการสร้างผลลวง</p></section>
+      {step === "result" && <>{header(score === null ? "ข้อมูลได้รับการบันทึกแล้ว" : "ผลประเมินความเสี่ยงหัวใจ", score === null ? "หน่วยบริการยังไม่ได้เปิดใช้การแสดงคะแนน" : "โอกาสเกิดโรคหัวใจและหลอดเลือดใน 10 ปีข้างหน้า")}
+        {score === null ? (
+          <section className="risk-card risk-result-pending"><ShieldCheck /><h2>ยังไม่มีผลคะแนน</h2></section>
+        ) : (
+          <section className="risk-card risk-card-accent risk-result-pending">
+            <h2>{score.toFixed(1)}%</h2>
+            <p>ในกลุ่มคน 100 คนที่มีปัจจัยเสี่ยงใกล้เคียงกัน คาดว่าประมาณ {Number(score.toFixed(1))} คนอาจเกิดโรคใน 10 ปี ผลเป็นค่าประมาณและใช้ประกอบการพูดคุยกับทีมรักษา</p>
+          </section>
+        )}
         <Notice tone="safe"><strong>แม้วันนี้ไม่มีอาการ ก็ไม่ได้แปลว่าโรคความดันโลหิตสูงหายแล้ว และไม่ควรหยุดยาเอง</strong><br />ควรใช้ยาตามแผนและมาตรวจตามนัด</Notice>
         <button className="button primary wide risk-action" onClick={() => go("reflection")}>ไปทบทวนความเข้าใจ</button><a className="button secondary wide risk-action" href="/liff/appointments">ดูวันนัดของฉันเลย</a></>}
 

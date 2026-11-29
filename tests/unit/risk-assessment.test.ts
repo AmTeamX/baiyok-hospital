@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateRiskAssessment } from "@/lib/risk-assessment";
+import { calculateThaiCVRisk, validateRiskAssessment } from "@/lib/risk-assessment";
 
 const valid = {
   age: 60,
@@ -15,6 +15,17 @@ const valid = {
   baselinePerception: "medium",
   consent: true
 };
+
+describe("calculateThaiCVRisk", () => {
+  it.each([
+    [valid, 28.92323156],
+    [{ ...valid, mode: "lab", totalCholesterol: 200 }, 22.35761653]
+  ])("matches the supplied equation", (input, expected) => {
+    const parsed = validateRiskAssessment(input);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(calculateThaiCVRisk(parsed.data)).toBeCloseTo(expected, 7);
+  });
+});
 
 describe("validateRiskAssessment", () => {
   it("accepts complete non-lab inputs", () => {

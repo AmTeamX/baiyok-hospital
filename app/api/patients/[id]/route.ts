@@ -19,7 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const supabase = createAdminClient();
   const { data: patient, error } = await supabase
     .from("patients")
-    .select("*")
+    .select("*, risk_assessments(score, model_version, measured_at, assessment_mode)")
     .eq("id", id)
     .eq("service_unit_id", staff.serviceUnitId)
     .single();
@@ -70,6 +70,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   });
 
   const account = Array.isArray(activeLink?.line_accounts) ? activeLink?.line_accounts[0] : activeLink?.line_accounts;
+  const risk = Array.isArray(patient.risk_assessments)
+    ? [...patient.risk_assessments].sort((a, b) => Date.parse(b.measured_at) - Date.parse(a.measured_at))[0]
+    : patient.risk_assessments;
 
   return NextResponse.json({
     ok: true,
@@ -89,7 +92,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       linked: Boolean(activeLink),
       displayName: account?.display_name ?? null
     },
-    appointments: appointmentsRows
+    appointments: appointmentsRows,
+    latestRiskAssessment: risk ? {
+      score: risk.score,
+      modelVersion: risk.model_version,
+      assessedAt: risk.measured_at,
+      mode: risk.assessment_mode
+    } : null
   });
 }
 

@@ -21,6 +21,7 @@ type Detail = {
   patient: { id: string; hn: string; fullName: string; phone: string | null; village: string | null; birthDate: string | null; contactPreference: string; assignedVolunteerId: string | null; assigneeName: string | null };
   line: { linked: boolean; displayName: string | null };
   appointments: Appointment[];
+  latestRiskAssessment?: { score: number | null; modelVersion: string | null; assessedAt: string; mode: "lab" | "nonlab" } | null;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -256,6 +257,18 @@ export function PatientDetail({ id }: { id: string }) {
               </button>
             )}
           </div>
+        </section>
+        <section className="panel case-summary">
+          <h2>ผลประเมินความเสี่ยงหัวใจล่าสุด</h2>
+          {detail.latestRiskAssessment ? (
+            <>
+              {detail.latestRiskAssessment.score === null
+                ? <p>บันทึกแบบประเมินแล้ว · ยังไม่มีคะแนน</p>
+                : <p>ความเสี่ยงใน 10 ปี <strong>{detail.latestRiskAssessment.score.toFixed(1)}%</strong></p>}
+              <p>{thaiDateTime(detail.latestRiskAssessment.assessedAt)} · {detail.latestRiskAssessment.mode === "lab" ? "ใช้ผลเลือด" : "ใช้รอบเอวและส่วนสูง"}</p>
+              {detail.latestRiskAssessment.modelVersion && <small>{detail.latestRiskAssessment.modelVersion}</small>}
+            </>
+          ) : <p>ยังไม่มีแบบประเมิน</p>}
         </section>
         </aside>
 

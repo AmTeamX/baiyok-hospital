@@ -67,7 +67,10 @@ describe("GET /api/patients/[id]", () => {
   it("returns the patient with appointments and line status", async () => {
     mocks.requireClinicalStaff.mockResolvedValue({ mode: "authenticated", userId: actorId, serviceUnitId: "unit-1" });
     mocks.supabase.from.mockImplementation(queueFrom([
-      () => ({ data: { id: patientId, hn: "00123", full_name: "นายทดสอบ", phone: null, village: "สระโคล่", birth_date: null, contact_preference: "line" }, error: null }),
+      () => ({ data: { id: patientId, hn: "00123", full_name: "นายทดสอบ", phone: null, village: "สระโคล่", birth_date: null, contact_preference: "line", risk_assessments: [
+        { score: 10, model_version: "test", measured_at: "2026-11-01T00:00:00Z", assessment_mode: "nonlab" },
+        { score: 15.5, model_version: "test", measured_at: "2026-11-02T00:00:00Z", assessment_mode: "lab" }
+      ] }, error: null }),
       () => ({ data: [{ id: "a1", appointment_at: "2026-12-01T08:00:00+07:00", clinic: "คลินิกความดัน", status: "scheduled", attended_at: null, missed_marked_at: null }], error: null }),
       () => ({ data: [{ id: "f1", appointment_id: "a1", status: "pending", priority: "normal", missed_reason: null }], error: null }),
       () => ({ data: [{ id: "l1", status: "active", line_account_id: "la1", line_accounts: { line_user_id: "U123", display_name: "นายทดสอบ" } }], error: null })
@@ -79,6 +82,7 @@ describe("GET /api/patients/[id]", () => {
     expect(body.patient.hn).toBe("00123");
     expect(body.line.linked).toBe(true);
     expect(body.appointments[0].followUp.status).toBe("pending");
+    expect(body.latestRiskAssessment).toEqual({ score: 15.5, modelVersion: "test", assessedAt: "2026-11-02T00:00:00Z", mode: "lab" });
   });
 });
 
