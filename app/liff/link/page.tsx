@@ -112,6 +112,7 @@ export default function LiffLinkPage() {
         {phase === "loading" && <p>กำลังโหลด…</p>}
         {phase === "linked" && <section className="appointment-hero"><h2>เชื่อมบัญชี LINE แล้ว</h2><p>{contexts.map((context) => context.role === "volunteer" ? "อสม." : "ผู้ป่วย").join(" และ ")} · ใช้บัญชีเดิมเข้าใช้งานได้เลย</p><a className="button patient-primary" href="/liff/context">เข้าใช้งาน</a></section>}
 
+
         {phase === "entry" && (
           <section className="appointment-hero">
             <h2>กรอกรหัสเชื่อมบัญชี</h2>

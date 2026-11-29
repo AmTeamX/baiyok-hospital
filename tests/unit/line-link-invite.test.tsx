@@ -13,7 +13,9 @@ describe("LineLinkInvite", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "สร้างรหัสเชื่อม LINE" }));
     expect(screen.getByRole("dialog").hasAttribute("open")).toBe(true);
-    expect(screen.getByRole("heading", { name: "สร้างรหัสเชื่อม LINE" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "1. แอด LINE ของ รพ.สต. สระโคล่" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /QR เพิ่มเพื่อน LINE/ })).toBeTruthy();
+    expect(screen.queryByRole("img", { name: "QR เปิดหน้าผูกบัญชี LINE" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "ยกเลิก" }));
     expect(screen.getByRole("dialog", { hidden: true }).hasAttribute("open")).toBe(false);

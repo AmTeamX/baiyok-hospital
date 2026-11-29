@@ -1,6 +1,7 @@
 "use client";
 
 import QRCode from "qrcode";
+import Image from "next/image";
 import { Check, Copy, LoaderCircle, QrCode } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
@@ -64,7 +65,7 @@ export function LineLinkInvite({ targetType, targetId, role, label }: Props) {
   return (
     <>
       <button type="button" className="button secondary" onClick={() => setOpen(true)} disabled={!targetId}><QrCode size={16} />{label ?? "สร้างรหัสเชื่อม LINE"}</button>
-      <Modal open={open} onClose={close} title={result ? "รหัสเชื่อม LINE พร้อมใช้" : "สร้างรหัสเชื่อม LINE"} description={result ? "ให้ผู้ใช้สแกน QR หรือกรอกรหัสในเมนูผูกบัญชี" : "รหัสใหม่ใช้ได้ครั้งเดียวและหมดอายุใน 15 นาที"} size="sm">
+      <Modal open={open} onClose={close} title={result ? "2. เชื่อมบัญชี LINE" : "1. แอด LINE ของ รพ.สต. สระโคล่"} description={result ? "สแกน QR นี้เพื่อเชื่อมบัญชี หรือใช้รหัสด้านล่าง รหัสใช้ได้ครั้งเดียวและหมดอายุใน 15 นาที" : "ให้ผู้ใช้สแกน QR นี้แล้วกดเพิ่มเพื่อนใน LINE หากแอดไว้แล้วให้กดถัดไป"} size="sm">
         {result ? (
           <div className="line-modal-result">
             <img src={result.qr} alt="QR เปิดหน้าผูกบัญชี LINE" width={200} height={200} />
@@ -77,11 +78,13 @@ export function LineLinkInvite({ targetType, targetId, role, label }: Props) {
           </div>
         ) : (
           <div className="modal-confirm">
-            <div className="modal-callout"><QrCode size={20} /><p>การสร้างรหัสใหม่จะทำให้รหัสเดิมที่ยังไม่ได้ใช้ไม่ควรถูกนำไปแจกต่อ</p></div>
+            <div className="line-modal-result">
+              <Image src="/line-add-friend.png" alt="QR เพิ่มเพื่อน LINE รพ.สต. สระโคล่" width={216} height={216} unoptimized />
+            </div>
             {error && <p className="form-error" role="alert">{error}</p>}
             <div className="modal-actions">
               <button type="button" className="button secondary" onClick={close} disabled={loading}>ยกเลิก</button>
-              <button type="button" className="button primary" onClick={() => void generate()} disabled={loading} autoFocus>{loading ? <><LoaderCircle className="spin" size={16} />กำลังสร้าง</> : "สร้างรหัส"}</button>
+              <button type="button" className="button primary" onClick={() => void generate()} disabled={loading} autoFocus>{loading ? <><LoaderCircle className="spin" size={16} />กำลังสร้าง</> : "ถัดไป: เชื่อมบัญชี"}</button>
             </div>
           </div>
         )}
