@@ -13,7 +13,7 @@ export async function GET() {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("appointments")
-    .select("id, appointment_at, clinic, location, status, updated_at, appointment_events(event_type)")
+    .select("id, appointment_at, clinic, location, status, updated_at, appointment_events(event_type), follow_ups!follow_ups_appointment_id_fkey(status)")
     .eq("patient_id", result.identity.patientId)
     .order("appointment_at", { ascending: true })
     .limit(50);
@@ -26,11 +26,12 @@ export async function GET() {
     clinic: item.clinic,
     location: item.location,
     status: item.status,
+    completedFollowUp: item.follow_ups?.some((followUp) => ["closed", "returned"].includes(followUp.status)) ?? false,
     updatedAt: item.updated_at,
     acknowledged: Array.isArray(item.appointment_events) && item.appointment_events.some((event) => event.event_type === "acknowledged")
   }));
   const appointments = mapped
-    .filter((item) => ["scheduled", "rescheduled"].includes(item.status) && new Date(item.appointmentAt).getTime() >= now)
+    .filter((item) => !item.completedFollowUp && ["scheduled", "rescheduled"].includes(item.status) && new Date(item.appointmentAt).getTime() >= now)
     .slice(0, 20);
   const history = mapped
     .filter((item) => new Date(item.appointmentAt).getTime() < now && ["scheduled", "rescheduled", "attended", "missed", "cancelled"].includes(item.status))

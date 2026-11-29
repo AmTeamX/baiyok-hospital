@@ -55,7 +55,7 @@ describe("case management API", () => {
   });
   it("limits the registry and appointment resolver to the staff unit", async () => {
     const chain: Record<string, ReturnType<typeof vi.fn>> = {};
-    for (const method of ["select", "eq", "order", "range", "is", "or"]) chain[method] = vi.fn(() => chain);
+    for (const method of ["select", "eq", "neq", "not", "order", "range", "is", "or"]) chain[method] = vi.fn(() => chain);
     chain.then = vi.fn((resolve) => Promise.resolve({ data: [], count: 0, error: null }).then(resolve));
     chain.maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
     mocks.admin.mockReturnValue({ from: vi.fn(() => chain) });

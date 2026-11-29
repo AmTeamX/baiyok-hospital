@@ -44,6 +44,8 @@ describe("GET /api/patient/me/appointments", () => {
       from: vi.fn(() => builder(() => ({
         data: [
           { id: "a1", appointment_at: "2026-12-01T08:30:00+07:00", clinic: "คลินิกความดัน", status: "scheduled" },
+          { id: "closed", appointment_at: "2026-12-01T08:00:00+07:00", status: "scheduled", follow_ups: [{ status: "closed" }] },
+          { id: "attended", appointment_at: "2026-12-01T08:15:00+07:00", status: "attended" },
           { id: "a2", appointment_at: "2026-10-01T08:30:00+07:00", clinic: "คลินิกเบาหวาน", status: "missed" }
         ],
         error: null

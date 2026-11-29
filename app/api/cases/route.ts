@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const assignee = params.get("assignee");
   const q = (params.get("q") ?? "").replace(/[%,_().]/g, "").trim().slice(0, 80);
   const db = createAdminClient();
-  let query = db.from("follow_ups").select("id, status, priority, missed_reason, updated_at, assigned_volunteer_id, appointment:appointments!follow_ups_appointment_id_fkey!inner(appointment_at, clinic, patient:patients!inner(id, full_name, hn, village, service_unit_id)), assignee:profiles!follow_ups_assigned_volunteer_id_fkey(full_name)", { count: "exact" }).eq("appointment.patient.service_unit_id", staff.serviceUnitId);
+  let query = db.from("follow_ups").select("id, status, priority, missed_reason, updated_at, assigned_volunteer_id, appointment:appointments!follow_ups_appointment_id_fkey!inner(appointment_at, clinic, status, patient:patients!inner(id, full_name, hn, village, service_unit_id)), assignee:profiles!follow_ups_assigned_volunteer_id_fkey(full_name)", { count: "exact" }).eq("appointment.patient.service_unit_id", staff.serviceUnitId).not("status", "in", "(closed,returned)").neq("appointment.status", "attended");
   if (status && MISSED_STATUSES.includes(status as typeof MISSED_STATUSES[number])) query = query.eq("status", status as typeof MISSED_STATUSES[number]);
   if (assignee === "unassigned") query = query.is("assigned_volunteer_id", null);
   else if (assignee && uuid.test(assignee)) query = query.eq("assigned_volunteer_id", assignee);
