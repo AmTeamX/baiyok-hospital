@@ -1,6 +1,6 @@
 "use client";
 
-import { HeartPulse, MessageCircleQuestion, Stethoscope } from "lucide-react";
+import { HeartPulse, Stethoscope } from "lucide-react";
 import { useEffect, useState } from "react";
 import { feedbackForAnswer, type HealthContent, type HealthQuestion } from "@/lib/patient";
 
@@ -92,15 +92,6 @@ export default function LiffEducationPage() {
           </section>
         ))}
 
-        {phase === "ready" && (
-          <section className="nurse-cta">
-            <div>
-              <h2><MessageCircleQuestion size={20} /> ยังไม่แน่ใจ หรือมีปัญหาเรื่องยา?</h2>
-              <p>ส่งคำขอให้พยาบาลติดต่อกลับ ระบบจะไม่เปลี่ยนวันนัดให้อัตโนมัติ</p>
-            </div>
-            <a className="button on-dark" href="/liff/consult">ขอปรึกษาพยาบาล</a>
-          </section>
-        )}
       </main>
     </div>
   );

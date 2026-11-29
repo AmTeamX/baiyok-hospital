@@ -217,6 +217,7 @@ textarea { min-height: 6rem; resize: vertical; }
 .liff-bottom-nav { position: fixed; z-index: 60; bottom: 0; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 38rem); padding: 0.5rem 0.25rem calc(0.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: var(--color-surface); }
 .liff-bottom-nav a { display: grid; gap: 0.25rem; place-items: center; min-height: 3.25rem; padding: 0.25rem; color: var(--color-muted); font-size: 0.7rem; white-space: nowrap; }
 .liff-bottom-nav a[aria-current="page"] { color: var(--color-accent-strong); border-radius: 0.5rem; background: var(--color-accent-soft); font-weight: 800; }
+.liff-bottom-nav.patient-bottom-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .volunteer-save-bar { bottom: 5.5rem; background: var(--color-surface); color: var(--color-ink); border-color: var(--color-rule); box-shadow: 0 -0.25rem 1rem var(--color-shadow); }
 .volunteer-save-bar p { color: var(--color-muted); font-size: 0.8rem; }
 .volunteer-result-grid label { min-height: 3.5rem; }

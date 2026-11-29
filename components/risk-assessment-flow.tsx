@@ -75,7 +75,7 @@ export function RiskAssessmentFlow() {
     finally { setSaving(false); }
   }
 
-  async function saveReflection(destination: "/liff/appointments" | "/liff/consult") {
+  async function saveReflection() {
     if (!assessmentId || !form.reflection || !form.intent) return;
     setSaving(true);
     setError("");
@@ -86,7 +86,7 @@ export function RiskAssessmentFlow() {
         body: JSON.stringify({ assessmentId, reflection: form.reflection, intent: form.intent })
       });
       if (!response.ok) throw new Error("save_failed");
-      window.location.assign(destination);
+      window.location.assign("/liff/appointments");
     } catch {
       setError("บันทึกคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง หรือเปิดวันนัดจากเมนูด้านล่าง");
     } finally {
@@ -113,7 +113,7 @@ export function RiskAssessmentFlow() {
 
       {step === "unsupported" && <>{header("แบบประเมินนี้อาจไม่เหมาะกับท่าน", "เราจะไม่สร้างคะแนนจากข้อมูลที่อยู่นอกเกณฑ์")}
         <Notice tone="warn"><strong>การไม่มีคะแนนไม่ได้หมายความว่าความเสี่ยงต่ำหรือสูง</strong><br />ให้บุคลากรสุขภาพประเมินตามประวัติของท่าน แม้ไม่มีคะแนนก็ควรมาตรวจตามนัด</Notice>
-        <a className="button primary wide risk-action" href="/liff/appointments"><CalendarDays /> ไปดูวันนัดของฉัน</a><a className="button secondary wide risk-action" href="/liff/consult">ขอให้พยาบาลติดต่อกลับ</a><button className="button secondary wide risk-action" onClick={() => go("eligibility")}><ArrowLeft /> แก้ไขข้อมูล</button></>}
+        <a className="button primary wide risk-action" href="/liff/appointments"><CalendarDays /> ไปดูวันนัดของฉัน</a><button className="button secondary wide risk-action" onClick={() => go("eligibility")}><ArrowLeft /> แก้ไขข้อมูล</button></>}
 
       {step === "perception" && <>{header("ก่อนเห็นผล ท่านคิดอย่างไร?", "คำถามนี้ช่วยทบทวนความรู้สึกของตนเอง และไม่ใช่ส่วนของสูตรคำนวณ")}
         <fieldset className="risk-options"><legend>ท่านคิดว่าตนเองมีโอกาสเกิดโรคหัวใจหรือหลอดเลือดสมองในอนาคตมากน้อยเพียงใด?</legend>{[["low","น้อย"],["medium","ปานกลาง"],["high","มาก"],["unsure","ไม่แน่ใจ"]].map(([v,l]) => <Choice key={v} name="baseline" value={v} checked={form.baseline === v} onChange={() => set("baseline", v as FormState["baseline"])}>{l}</Choice>)}</fieldset>
@@ -147,10 +147,10 @@ export function RiskAssessmentFlow() {
         {form.reflection && <Notice tone={form.reflection === "continue" ? "safe" : "warn"}>{form.reflection === "continue" ? "ถูกต้อง การรักษาต่อเนื่องช่วยให้ทีมสุขภาพติดตามและปรับแผนได้เหมาะสม" : "การไม่มีอาการไม่เท่ากับหายจากโรค ไม่ควรหยุดยาเอง หากไม่มั่นใจควรปรึกษาพยาบาล"}</Notice>}
         <fieldset className="risk-options"><legend>สิ่งที่ท่านอยากทำต่อคืออะไร?</legend><Choice name="intent" value="attend" checked={form.intent === "attend"} onChange={() => set("intent", "attend")}>ตั้งใจมาตรวจตามนัด</Choice><Choice name="intent" value="consult" checked={form.intent === "consult"} onChange={() => set("intent", "consult")}>ยังลังเล อยากปรึกษา</Choice><Choice name="intent" value="barrier" checked={form.intent === "barrier"} onChange={() => set("intent", "barrier")}>อยากมา แต่มีอุปสรรค</Choice></fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button primary wide risk-action" disabled={saving || !form.reflection || !form.intent} onClick={() => void saveReflection("/liff/appointments")}>
+        <button className="button primary wide risk-action" disabled={saving || !form.reflection || !form.intent} onClick={() => void saveReflection()}>
           <CalendarDays /> {saving ? "กำลังบันทึก…" : "บันทึกและเปิดวันนัด"}
         </button>
-        <a className="button secondary wide risk-action" href="/liff/consult">ขอปรึกษาพยาบาล</a></>}
+      </>}
       {previousStep[step] && <button type="button" className="button secondary wide risk-action" disabled={saving} onClick={() => { const previous = previousStep[step]; if (previous) go(previous); }}><ArrowLeft size={18} /> ย้อนกลับ</button>}
     </main>
     <footer className="risk-footer"><Check /> ระบบจะไม่ใช้คำตอบความรู้สึกเป็นตัวแปรคำนวณคะแนน</footer>

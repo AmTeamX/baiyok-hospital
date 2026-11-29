@@ -15,9 +15,7 @@ export function LiffNavigation() {
     { href: "/liff/context", label: "บัญชี", icon: UserRound }
   ] : [
     { href: "/liff/appointments", label: "วันนัด", icon: CalendarDays },
-    { href: "/liff/risk-assessment", label: "ประเมินหัวใจ", icon: HeartPulse },
-    { href: "/liff/consult", label: "ปรึกษา", icon: MessageCircle },
-    { href: "/liff/context", label: "บัญชี", icon: UserRound }
+    { href: "/liff/risk-assessment", label: "ประเมินหัวใจ", icon: HeartPulse }
   ];
-  return <nav className="liff-bottom-nav" aria-label={volunteer ? "เมนู อสม." : "เมนูผู้ป่วย"}>{items.map((item) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}><item.icon size={21} /><span>{item.label}</span></Link>)}</nav>;
+  return <nav className={volunteer ? "liff-bottom-nav" : "liff-bottom-nav patient-bottom-nav"} aria-label={volunteer ? "เมนู อสม." : "เมนูผู้ป่วย"}>{items.map((item) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}><item.icon size={21} /><span>{item.label}</span></Link>)}</nav>;
 }
