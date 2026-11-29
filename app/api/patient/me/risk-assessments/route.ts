@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     height_cm: input.mode === "nonlab" ? input.height : null,
     total_cholesterol_mg_dl: input.mode === "lab" ? input.totalCholesterol : null,
     score,
-    model_version: score === null ? null : THAI_CV_MODEL,
+    model_version: score === null ? null : THAI_CV_MODEL[input.mode],
     model_status: modelStatus,
     consent: true
   };

@@ -18,8 +18,8 @@ const valid = {
 
 describe("calculateThaiCVRisk", () => {
   it.each([
-    [valid, 28.92323156],
-    [{ ...valid, mode: "lab", totalCholesterol: 200 }, 22.35761653]
+    [valid, 18.62461063],
+    [{ ...valid, mode: "lab", totalCholesterol: 200 }, 14.27392551]
   ])("matches the supplied equation", (input, expected) => {
     const parsed = validateRiskAssessment(input);
     expect(parsed.ok).toBe(true);
