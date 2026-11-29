@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ArrowLeft, CalendarDays, Check, HeartPulse, ShieldCheck } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { CM_PER_INCH } from "@/lib/risk-assessment";
+import { ramathibodiMeasurements } from "@/lib/risk-assessment";
 
 type Step = "intro" | "eligibility" | "unsupported" | "perception" | "health" | "mode" | "review" | "result" | "reflection";
 type FormState = {
@@ -55,8 +55,7 @@ export function RiskAssessmentFlow() {
     event.preventDefault();
     if (!form.mode) return setError("กรุณาเลือกชนิดข้อมูลที่มี");
     if (form.mode === "lab" && (Number(form.totalCholesterol) < 80 || Number(form.totalCholesterol) > 500)) return setError("กรุณาตรวจค่า Total cholesterol (80–500 mg/dL)");
-    const waistCm = Number(form.waist) * CM_PER_INCH;
-    const heightCm = Number(form.height);
+    const { waist: waistCm, height: heightCm } = ramathibodiMeasurements(Number(form.waist), Number(form.height));
     if (form.mode === "nonlab" && !(waistCm >= 40 && waistCm <= 200 && heightCm >= 100 && heightCm <= 220)) {
       return setError("กรุณาตรวจรอบเอว (นิ้ว) และส่วนสูง (ซม.) อีกครั้ง");
     }
@@ -70,7 +69,7 @@ export function RiskAssessmentFlow() {
       const response = await fetch("/api/patient/me/risk-assessments", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
         age: Number(form.age), cvd: form.cvd, rhythm: form.rhythm, sex: form.sex, smoker: form.smoker === "yes", diabetes: form.diabetes === "yes", sbp: Number(form.sbp), mode: form.mode,
         totalCholesterol: form.mode === "lab" ? Number(form.totalCholesterol) : undefined,
-        waist: form.mode === "nonlab" ? Number(form.waist) * CM_PER_INCH : undefined, height: form.mode === "nonlab" ? Number(form.height) : undefined,
+        ...(form.mode === "nonlab" ? ramathibodiMeasurements(Number(form.waist), Number(form.height)) : {}),
         baselinePerception: form.baseline, consent: true
       }) });
       const body = await response.json();

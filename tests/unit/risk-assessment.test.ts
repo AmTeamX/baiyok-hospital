@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateThaiCVRisk, validateRiskAssessment } from "@/lib/risk-assessment";
+import { calculateThaiCVRisk, ramathibodiMeasurements, validateRiskAssessment } from "@/lib/risk-assessment";
 
 const valid = {
   age: 60,
@@ -27,6 +27,15 @@ describe("calculateThaiCVRisk", () => {
     const parsed = validateRiskAssessment(valid);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(calculateThaiCVRisk(parsed.data)).toBeCloseTo(28.92323156, 7);
+  });
+
+  it("converts and truncates measurements like the Ramathibodi form", () => {
+    const measurements = ramathibodiMeasurements(34, 160);
+    expect(measurements).toEqual({ waist: 85, height: 160 });
+    expect(ramathibodiMeasurements(34.3, 160.9)).toEqual(measurements);
+    const parsed = validateRiskAssessment({ ...valid, ...measurements });
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(calculateThaiCVRisk(parsed.data).toFixed(2)).toBe("28.39");
   });
 });
 
