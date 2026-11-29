@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ArrowLeft, CalendarDays, Check, HeartPulse, ShieldCheck } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { ramathibodiMeasurements } from "@/lib/risk-assessment";
+import { ramathibodiMeasurements, riskLevel } from "@/lib/risk-assessment";
 
 type Step = "intro" | "eligibility" | "unsupported" | "perception" | "health" | "mode" | "review" | "result" | "reflection";
 type FormState = {
@@ -14,6 +14,53 @@ type FormState = {
 };
 
 const initial: FormState = { age: "", cvd: "", rhythm: "", baseline: "", sex: "", smoker: "", diabetes: "", sbp: "", mode: "", totalCholesterol: "", waist: "", height: "", consent: false, reflection: "", intent: "" };
+
+const riskAdvice = {
+  lower: {
+    initial: "เพื่อป้องกันการเกิดโรคหลอดเลือดในอนาคต ควรออกกำลังกายอย่างสม่ำเสมอตามความเหมาะสม รับประทานผักผลไม้เป็นประจำ เลิกสูบบุหรี่หากสูบอยู่ ควบคุมระดับความดันโลหิตให้ดี และลดน้ำหนักให้อยู่ในเกณฑ์เหมาะสม ควรได้รับการตรวจสุขภาพประจำปีอย่างสม่ำเสมอ",
+    treatment: "สำหรับผู้ป่วยโรคความดันโลหิตสูง แม้ไม่มีอาการผิดปกติ ควรรับประทานยาตามแผนการรักษาและมาตรวจตามนัดอย่างต่อเนื่อง",
+    followUp: "ควรได้รับการประเมินความเสี่ยงโรคหัวใจและหลอดเลือดซ้ำอย่างน้อยปีละ 1 ครั้ง และมาตรวจรักษาตามวันนัดของแพทย์"
+  },
+  high: {
+    initial: "ควรเข้ารับคำปรึกษาจากแพทย์ ในเบื้องต้นควรออกกำลังกายอย่างสม่ำเสมอตามความเหมาะสม รับประทานผักผลไม้เป็นประจำ เลิกสูบบุหรี่ ควบคุมระดับความดันโลหิตและระดับน้ำตาลในเลือดให้อยู่ในเกณฑ์เป้าหมาย ลดน้ำหนักให้อยู่ในเกณฑ์เหมาะสม และเข้ารับการตรวจสุขภาพอย่างสม่ำเสมอ",
+    treatment: "ควรรับประทานยาตามแผนการรักษาและมาตรวจตามนัดทุกครั้ง เพื่อให้แพทย์และพยาบาลติดตามปัจจัยเสี่ยงและปรับแผนการดูแลได้อย่างเหมาะสม",
+    followUp: "ควรได้รับการประเมินความเสี่ยงโรคหัวใจและหลอดเลือดซ้ำทุก 6 เดือน และมาตรวจรักษาตามวันนัดของแพทย์"
+  },
+  veryHigh: {
+    initial: "ควรเข้ารับคำปรึกษาจากแพทย์เพื่อประเมินปัจจัยเสี่ยงและวางแผนการรักษาอย่างเหมาะสม ในเบื้องต้นควรออกกำลังกายตามคำแนะนำของบุคลากรสุขภาพ รับประทานผักผลไม้เป็นประจำ เลิกสูบบุหรี่ ควบคุมระดับความดันโลหิตและระดับน้ำตาลในเลือดให้อยู่ในเกณฑ์เป้าหมาย ลดน้ำหนักให้อยู่ในเกณฑ์เหมาะสม และเข้ารับการตรวจสุขภาพอย่างสม่ำเสมอ",
+    treatment: "ควรติดต่อหน่วยบริการเพื่อรับการประเมินจากแพทย์หรือพยาบาลโดยเร็ว และไม่หยุดหรือปรับยาเอง แม้ยังไม่มีอาการผิดปกติ",
+    followUp: "ควรได้รับการประเมินความเสี่ยงโรคหัวใจและหลอดเลือดซ้ำทุก 3 เดือน และเข้ารับการรักษาตามแผนของแพทย์ โดยหน่วยบริการอาจพิจารณาการประเมินก่อนรอบนัดตามความจำเป็น"
+  }
+};
+
+function RiskResult({ score, riskMultiple }: { score: number; riskMultiple: number | null }) {
+  const roundedMultiple = riskMultiple?.toFixed(1);
+  const multiple = Number(roundedMultiple);
+  const comparison = multiple > 1.1
+    ? `ระดับความเสี่ยงของท่านสูงเป็น ${roundedMultiple} เท่าของ`
+    : multiple < 0.9 ? `ระดับความเสี่ยงของท่านต่ำเป็น ${roundedMultiple} เท่าของ`
+      : "ระดับความเสี่ยงของท่านใกล้เคียงกับ";
+  const advice = score < 20 ? riskAdvice.lower : score < 30 ? riskAdvice.high : riskAdvice.veryHigh;
+
+  return <>
+    <section className="risk-card risk-card-accent risk-result-pending">
+      <p><strong>ผลการประเมิน</strong></p>
+      <p>ความเสี่ยงต่อการเกิดโรคเส้นเลือดหัวใจและหลอดเลือดในระยะเวลา 10 ปีของท่าน</p>
+      <h2>{score > 30 ? "มากกว่า 30%" : `${score.toFixed(2)}%`}</h2>
+      <p><strong>จัดอยู่ในกลุ่มเสี่ยง{riskLevel(score)}</strong></p>
+      {roundedMultiple && <p>{comparison}คนไทยเพศเดียวกัน อายุเท่ากัน และปราศจากปัจจัยเสี่ยง</p>}
+    </section>
+    <section className="risk-card">
+      <h2>ข้อแนะนำเบื้องต้น</h2>
+      <p>{advice.initial}</p>
+      <p>{advice.treatment}</p>
+    </section>
+    <section className="risk-card">
+      <h2>การติดตาม</h2>
+      <p>{advice.followUp}</p>
+    </section>
+  </>;
+}
 
 const stepNumber: Partial<Record<Step, number>> = { intro: 1, eligibility: 2, perception: 3, health: 4, mode: 5, review: 6, result: 7, reflection: 8 };
 const previousStep: Partial<Record<Step, Step>> = { eligibility: "intro", perception: "eligibility", health: "perception", mode: "health", review: "mode" };
@@ -33,6 +80,7 @@ export function RiskAssessmentFlow() {
   const [saving, setSaving] = useState(false);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const [score, setScore] = useState<number | null>(null);
+  const [riskMultiple, setRiskMultiple] = useState<number | null>(null);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((current) => ({ ...current, [key]: value }));
   const go = (next: Step) => { setError(""); setStep(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
@@ -77,6 +125,7 @@ export function RiskAssessmentFlow() {
       if (!response.ok) throw new Error(body.error ?? "save_failed");
       setAssessmentId(body.id);
       setScore(typeof body.score === "number" ? body.score : null);
+      setRiskMultiple(typeof body.riskMultiple === "number" ? body.riskMultiple : null);
       go("result");
     } catch { setError("บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้งหรือติดต่อเจ้าหน้าที่"); }
     finally { setSaving(false); }
@@ -146,12 +195,7 @@ export function RiskAssessmentFlow() {
       {step === "result" && <>{header(score === null ? "ข้อมูลได้รับการบันทึกแล้ว" : "ผลประเมินความเสี่ยงหัวใจ", score === null ? "หน่วยบริการยังไม่ได้เปิดใช้การแสดงคะแนน" : "โอกาสเกิดโรคหัวใจและหลอดเลือดใน 10 ปีข้างหน้า")}
         {score === null ? (
           <section className="risk-card risk-result-pending"><ShieldCheck /><h2>ยังไม่มีผลคะแนน</h2></section>
-        ) : (
-          <section className="risk-card risk-card-accent risk-result-pending">
-            <h2>{score.toFixed(2)}%</h2>
-            <p>ในกลุ่มคน 100 คนที่มีปัจจัยเสี่ยงใกล้เคียงกัน คาดว่าประมาณ {Number(score.toFixed(1))} คนอาจเกิดโรคใน 10 ปี ผลเป็นค่าประมาณและใช้ประกอบการพูดคุยกับทีมรักษา</p>
-          </section>
-        )}
+        ) : <RiskResult score={score} riskMultiple={riskMultiple} />}
         <Notice tone="safe"><strong>แม้วันนี้ไม่มีอาการ ก็ไม่ได้แปลว่าโรคความดันโลหิตสูงหายแล้ว และไม่ควรหยุดยาเอง</strong><br />ควรใช้ยาตามแผนและมาตรวจตามนัด</Notice>
         <button className="button primary wide risk-action" onClick={() => go("reflection")}>ไปทบทวนความเข้าใจ</button><a className="button secondary wide risk-action" href="/liff/appointments">ดูวันนัดของฉันเลย</a></>}
 

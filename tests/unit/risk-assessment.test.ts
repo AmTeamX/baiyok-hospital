@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateThaiCVRisk, ramathibodiMeasurements, validateRiskAssessment } from "@/lib/risk-assessment";
+import { calculateThaiCVRisk, ramathibodiMeasurements, ramathibodiRiskMultiple, riskLevel, validateRiskAssessment } from "@/lib/risk-assessment";
 
 const valid = {
   age: 60,
@@ -20,7 +20,11 @@ describe("calculateThaiCVRisk", () => {
   it("matches the reported Ramathibodi website result with total cholesterol", () => {
     const parsed = validateRiskAssessment({ ...valid, mode: "lab", totalCholesterol: 200 });
     expect(parsed.ok).toBe(true);
-    if (parsed.ok) expect(calculateThaiCVRisk(parsed.data).toFixed(2)).toBe("22.36");
+    if (parsed.ok) {
+      const score = calculateThaiCVRisk(parsed.data);
+      expect(score.toFixed(2)).toBe("22.36");
+      expect(ramathibodiRiskMultiple(parsed.data, score).toFixed(1)).toBe("3.2");
+    }
   });
 
   it("matches the Ramathibodi v2.5 source equation without a blood test", () => {
@@ -37,6 +41,12 @@ describe("calculateThaiCVRisk", () => {
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(calculateThaiCVRisk(parsed.data).toFixed(2)).toBe("28.39");
   });
+});
+
+describe("riskLevel", () => {
+  it.each([[9.99, "น้อย"], [10, "ปานกลาง"], [20, "สูง"], [30, "สูงมาก"]] as const)(
+    "classifies %s%% as %s", (score, level) => expect(riskLevel(score)).toBe(level)
+  );
 });
 
 describe("validateRiskAssessment", () => {

@@ -43,6 +43,27 @@ export type RiskAssessmentInput = {
   consent: boolean;
 };
 
+export function ramathibodiRiskMultiple(input: RiskAssessmentInput, score: number) {
+  const male = input.sex === "male";
+  const referenceScore = calculateThaiCVRisk({
+    ...input,
+    smoker: false,
+    diabetes: false,
+    sbp: male ? (input.age > 60 ? 132 : 120) : (input.age > 60 ? 130 : 115),
+    totalCholesterol: 200,
+    waist: male ? 0.58125 : 0.52667,
+    height: 1
+  });
+  return score / referenceScore;
+}
+
+export function riskLevel(score: number) {
+  if (score < 10) return "น้อย";
+  if (score < 20) return "ปานกลาง";
+  if (score < 30) return "สูง";
+  return "สูงมาก";
+}
+
 export function validateRiskAssessment(value: unknown):
   | { ok: true; data: RiskAssessmentInput }
   | { ok: false; error: string } {

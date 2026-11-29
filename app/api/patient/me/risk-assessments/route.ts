@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requirePatient, patientAuthStatus } from "@/lib/line/patient-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { calculateThaiCVRisk, RISK_MODEL_STATUS, THAI_CV_MODEL, validateRiskAssessment } from "@/lib/risk-assessment";
+import { calculateThaiCVRisk, ramathibodiRiskMultiple, RISK_MODEL_STATUS, THAI_CV_MODEL, validateRiskAssessment } from "@/lib/risk-assessment";
 
 export const runtime = "nodejs";
 
@@ -44,5 +44,6 @@ export async function POST(request: Request) {
     entity_id: id,
     after_data: { model_status: modelStatus, assessment_mode: input.mode }
   });
-  return NextResponse.json({ ok: true, id, modelStatus, score }, { status: score === null ? 202 : 201 });
+  const riskMultiple = score === null ? null : ramathibodiRiskMultiple(input, score);
+  return NextResponse.json({ ok: true, id, modelStatus, score, riskMultiple }, { status: score === null ? 202 : 201 });
 }
