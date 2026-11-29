@@ -30,7 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const { data, error } = await supabase
     .from("follow_ups")
-    .select("id, status, priority, assigned_at, contacted_at, missed_reason, version, appointments!follow_ups_appointment_id_fkey(appointment_at, clinic, patients(full_name, village, phone))")
+    .select("id, status, priority, assigned_at, contacted_at, missed_reason, reason_note, version, appointments!follow_ups_appointment_id_fkey(appointment_at, clinic, patients(full_name, village, phone))")
     .eq("id", id)
     .eq("assigned_volunteer_id", result.identity.profileId)
     .maybeSingle();
@@ -38,5 +38,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!data) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
   const task = mapVolunteerTaskRow(data as VolunteerTaskRow, slaHours);
-  return NextResponse.json({ ok: true, task: { ...task, version: Number((data as { version?: number }).version ?? 1) } });
+  return NextResponse.json({ ok: true, task: { ...task, version: Number(data.version ?? 1), assignmentNote: data.reason_note ?? null } });
 }

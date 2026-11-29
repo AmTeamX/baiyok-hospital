@@ -25,12 +25,8 @@ export async function POST() {
     const imageResults: Array<{ kind: RichMenuKind; uploaded: boolean }> = [];
     for (const menu of report.menus) {
       const root = path.join(process.cwd(), "public", "rich-menu");
-      const jpgPath = path.join(root, `${menu.kind}.jpg`);
-      const pngPath = path.join(root, `${menu.kind}.png`);
-      let imagePath = jpgPath;
-      try { await readFile(imagePath); } catch { imagePath = pngPath; }
-      const image = await readFile(imagePath);
-      imageResults.push({ kind: menu.kind, uploaded: await uploadRichMenuImage(menu.id, image, { channelAccessToken, contentType: imagePath.endsWith(".jpg") ? "image/jpeg" : "image/png" }) });
+      const image = await readFile(path.join(root, "open-web.png"));
+      imageResults.push({ kind: menu.kind, uploaded: await uploadRichMenuImage(menu.id, image, { channelAccessToken }) });
     }
     if (imageResults.some((item) => !item.uploaded)) throw new Error("อัปโหลดภาพเมนู LINE ไม่สำเร็จ กรุณาลองใหม่");
     if (report.defaultMenuId && !await setDefaultRichMenu(report.defaultMenuId, { channelAccessToken })) throw new Error("ตั้งค่าเมนูเริ่มต้นไม่สำเร็จ");

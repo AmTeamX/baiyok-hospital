@@ -121,7 +121,7 @@ describe("GET /api/volunteer/tasks/[id]", () => {
     mocks.requireVolunteer.mockResolvedValue({ ok: true, identity });
     const db = queueSupabase([
       () => ({ data: { sla_hours: 48 }, error: null }),
-      () => ({ data: taskRow, error: null })
+      () => ({ data: { ...taskRow, reason_note: "นัดโทรช่วงบ่าย" }, error: null })
     ]);
     mocks.createAdminClient.mockReturnValue(db);
 
@@ -129,6 +129,7 @@ describe("GET /api/volunteer/tasks/[id]", () => {
     expect(response.status).toBe(200);
     const task = (await response.json()).task;
     expect(task.version).toBe(1);
+    expect(task.assignmentNote).toBe("นัดโทรช่วงบ่าย");
     expect(task.patient.fullName).toBe("นายทดสอบ");
     expect(db.from.mock.results[1].value.select).toHaveBeenCalledWith(expect.stringContaining("appointments!follow_ups_appointment_id_fkey(appointment_at, clinic, patients("));
   });

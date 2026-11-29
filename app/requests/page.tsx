@@ -18,6 +18,7 @@ type RequestItem = {
   createdAt: string | null;
   appointmentId: string | null;
   appointmentAt: string | null;
+  requestedAppointmentAt: string | null;
   appointmentClinic: string | null;
   patientId: string | null;
   staffResponse: string | null;
@@ -45,10 +46,11 @@ export default function RequestsPage() {
   const [appointmentAt, setAppointmentAt] = useState("");
   const [appointmentClinic, setAppointmentClinic] = useState("");
   const [staffResponse, setStaffResponse] = useState("");
+  const [canManageSlots, setCanManageSlots] = useState(false);
 
   function openRequest(item: RequestItem) {
     setSelected(item);
-    setAppointmentAt(toDateTimeLocal(item.appointmentAt));
+    setAppointmentAt(toDateTimeLocal(item.requestedAppointmentAt ?? item.appointmentAt));
     setAppointmentClinic(item.appointmentClinic ?? "");
     setStaffResponse(item.staffResponse ?? "");
   }
@@ -62,6 +64,7 @@ export default function RequestsPage() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "โหลดคำขอไม่สำเร็จ");
       setItems(body.requests ?? []);
+      setCanManageSlots(body.canManageSlots === true);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "โหลดคำขอไม่สำเร็จ");
     } finally {
@@ -72,6 +75,7 @@ export default function RequestsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
 
   async function transition(id: string, next: PatientRequestStatus) {
     setBusy(id);
@@ -142,6 +146,8 @@ export default function RequestsPage() {
 
       {error && <div className="demo-banner"><TriangleAlert size={18} /><span><strong>เกิดข้อผิดพลาด</strong> {error}</span></div>}
 
+      {canManageSlots && <p><Link className="button secondary" href="/requests/reschedule-slots"><CalendarDays size={18} /> จัดการช่วงเวลาเลื่อนนัด</Link></p>}
+
       <section className="panel table-panel requests-panel">
         <div className="panel-head"><div><h2>รายการคำขอ</h2><p>{loading ? "กำลังโหลด…" : `${items.length} รายการ${status ? ` · ${PATIENT_REQUEST_STATUS_LABELS[status as PatientRequestStatus]}` : ""}`}</p></div><button className="button secondary" onClick={() => void load()} disabled={loading}>รีเฟรช</button></div>
         <div className="patient-table">
@@ -190,6 +196,7 @@ export default function RequestsPage() {
                   {selected.patientId && <Link className="text-link" href={`/patients/${selected.patientId}`}>ดูผู้ป่วย ›</Link>}
                 </div>
                 {selected.appointmentAt && <p className="request-appointment-current">วันนัดเดิม · {thaiTime(selected.appointmentAt)}</p>}
+                {selected.requestedAppointmentAt && <p>วันและเวลาที่ผู้ป่วยเลือก {thaiTime(selected.requestedAppointmentAt)}</p>}
                 <form className="request-appointment-form" onSubmit={(event) => { event.preventDefault(); void updateAppointment("reschedule"); }}>
                   <label className="field"><span>เลื่อนเป็น</span><input type="datetime-local" value={appointmentAt} onChange={(event) => setAppointmentAt(event.target.value)} required /></label>
                   <label className="field"><span>คลินิก</span><input value={appointmentClinic} onChange={(event) => setAppointmentClinic(event.target.value)} required /></label>

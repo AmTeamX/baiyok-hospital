@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { HeartPulse, MapPin, Phone, Stethoscope } from "lucide-react";
+import { MapPin, Phone, Stethoscope } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Modal } from "@/components/modal";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/lib/volunteer";
 import type { VolunteerTaskItem } from "@/components/volunteer-task-list";
 
-type TaskDetail = VolunteerTaskItem & { version: number };
+type TaskDetail = VolunteerTaskItem & { version: number; assignmentNote?: string | null };
 
 function thaiDate(value: string | null) {
   if (!value) return "—";
@@ -37,8 +37,7 @@ export default function VolunteerTaskDetailPage() {
   const [note, setNote] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [escalating, setEscalating] = useState(false);
-  const [done, setDone] = useState<"result" | "escalated" | null>(null);
+  const [done, setDone] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -76,33 +75,12 @@ export default function VolunteerTaskDetailPage() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "บันทึกผลไม่สำเร็จ");
-      setDone("result");
+      setDone(true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "บันทึกผลไม่สำเร็จ");
       setPhase("error");
     } finally {
       setSubmitting(false);
-      setConfirmOpen(false);
-    }
-  }
-
-  async function submitEscalate() {
-    if (!task) return;
-    setEscalating(true);
-    try {
-      const response = await fetch(`/api/volunteer/tasks/${id}/escalate`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ note, expectedVersion: task.version })
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "ส่งคำขอไม่สำเร็จ");
-      setDone("escalated");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "ส่งคำขอไม่สำเร็จ");
-      setPhase("error");
-    } finally {
-      setEscalating(false);
       setConfirmOpen(false);
     }
   }
@@ -130,8 +108,8 @@ export default function VolunteerTaskDetailPage() {
 
         {done && (
           <section className="appointment-hero">
-            <h2>{done === "result" ? "บันทึกผลสำเร็จ" : "ส่งต่อพยาบาลแล้ว"}</h2>
-            <p>{done === "result" ? "ผลของคุณถูกบันทึกและเจ้าหน้าที่เห็นในระบบแล้ว" : "เจ้าหน้าที่จะประสานงานต่อจากผลของคุณ"}</p>
+            <h2>บันทึกผลสำเร็จ</h2>
+            <p>ผลของคุณถูกบันทึกและเจ้าหน้าที่เห็นในระบบแล้ว</p>
             <a className="button patient-primary" href="/liff/volunteer">กลับไปงานของฉัน</a>
           </section>
         )}
@@ -149,6 +127,13 @@ export default function VolunteerTaskDetailPage() {
               </div>
               {task.overdueSla ? <i className="late-badge large">เกินกำหนด</i> : null}
             </section>
+
+            {task.assignmentNote?.trim() && (
+              <section className="patient-lesson">
+                <h2>รายละเอียดสำหรับผู้ติดตาม</h2>
+                <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{task.assignmentNote}</p>
+              </section>
+            )}
 
             <section className="patient-actions">
               {task.patient.phone ? <a href={`tel:${task.patient.phone}`}><span><Phone /></span><span><strong>โทรหาผู้ป่วย</strong><small>{task.patient.phone}</small></span><span>›</span></a> : null}
@@ -200,11 +185,8 @@ export default function VolunteerTaskDetailPage() {
             </Modal>
 
             <div className="volunteer-save-bar">
-              <p>เลือกผลการติดตามแล้วกดบันทึก หรือส่งต่อพยาบาลหากต้องการความช่วยเหลือ</p>
-              <button className="button primary" disabled={!resultCode || submitting || escalating} onClick={() => setConfirmOpen(true)}>บันทึกผล</button>
-              <button className="button secondary" disabled={submitting || escalating} onClick={() => void submitEscalate()}>
-                <HeartPulse /> ส่งต่อพยาบาล
-              </button>
+              <p>เลือกผลการติดตามแล้วกดบันทึก</p>
+              <button className="button primary" disabled={!resultCode || submitting} onClick={() => setConfirmOpen(true)}>บันทึกผล</button>
             </div>
           </>
         )}

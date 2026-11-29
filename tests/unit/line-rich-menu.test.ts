@@ -19,11 +19,13 @@ describe("selectRichMenuKind", () => {
 });
 
 describe("buildRichMenuSpecs", () => {
-  it("builds one spec per role with stable names and 4 areas", () => {
+  it("builds one full-size Open Web button per role", () => {
     const specs = buildRichMenuSpecs("https://app.example");
     expect(specs.map((spec) => spec.name)).toEqual(["srkolo-default", "srkolo-patient", "srkolo-volunteer", "srkolo-multi"]);
     for (const spec of specs) {
-      if (spec.kind !== "default") expect(spec.areas).toHaveLength(4);
+      expect(spec.chatBarText).toBe("เปิดเว็บ");
+      expect(spec.areas).toHaveLength(1);
+      expect(spec.areas[0].bounds).toEqual({ x: 0, y: 0, width: 2500, height: 1686 });
       for (const area of spec.areas) expect(area.action).toMatchObject({ type: "uri", uri: expect.stringMatching(/^https:\/\/liff.line.me\/123-app\?/) });
     }
   });

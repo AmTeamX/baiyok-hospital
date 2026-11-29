@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { validateRiskAssessment } from "@/lib/risk-assessment";
+
+const valid = {
+  age: 60,
+  cvd: "no",
+  rhythm: "no",
+  sex: "female",
+  smoker: false,
+  diabetes: true,
+  sbp: 142,
+  mode: "nonlab",
+  waist: 86,
+  height: 160,
+  baselinePerception: "medium",
+  consent: true
+};
+
+describe("validateRiskAssessment", () => {
+  it("accepts complete non-lab inputs", () => {
+    expect(validateRiskAssessment(valid)).toMatchObject({ ok: true });
+  });
+
+  it("does not accept an age outside the tool criteria", () => {
+    expect(validateRiskAssessment({ ...valid, age: 71 })).toEqual({ ok: false, error: "ineligible_age" });
+  });
+
+  it("requires the measurements for the selected mode", () => {
+    expect(validateRiskAssessment({ ...valid, waist: undefined })).toEqual({ ok: false, error: "invalid_body_measurements" });
+    expect(validateRiskAssessment({ ...valid, mode: "lab", totalCholesterol: undefined })).toEqual({ ok: false, error: "invalid_total_cholesterol" });
+  });
+
+  it("requires explicit consent", () => {
+    expect(validateRiskAssessment({ ...valid, consent: false })).toEqual({ ok: false, error: "consent_required" });
+  });
+
+  it("rejects existing cardiovascular conditions and uncertain history", () => {
+    expect(validateRiskAssessment({ ...valid, cvd: "yes" })).toEqual({ ok: false, error: "ineligible_history" });
+    expect(validateRiskAssessment({ ...valid, rhythm: "unsure" })).toEqual({ ok: false, error: "ineligible_history" });
+  });
+});

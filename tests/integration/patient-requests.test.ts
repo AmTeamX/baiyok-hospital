@@ -60,6 +60,19 @@ describe("GET /api/patient/me/requests", () => {
 });
 
 describe("POST /api/patient/me/requests", () => {
+  it("rejects a reschedule request for a time the service unit did not open", async () => {
+    mocks.requirePatient.mockResolvedValue({ ok: true, identity });
+    mocks.supabase.from
+      .mockReturnValueOnce(builder(() => ({ data: { service_unit_id: "unit-1" }, error: null })))
+      .mockReturnValueOnce(builder(() => ({ data: null, error: null })));
+    const response = await POST(request({
+      requestType: "problem", reasonCode: "reschedule_appointment",
+      appointmentId: "11111111-1111-4111-8111-111111111111",
+      requestedAppointmentAt: new Date(Date.now() + 86_400_000).toISOString()
+    }));
+    expect(response.status).toBe(422);
+    expect(mocks.supabase.from).not.toHaveBeenCalledWith("patient_requests");
+  });
   it("creates a valid request and audits it", async () => {
     mocks.requirePatient.mockResolvedValue({ ok: true, identity });
     mocks.supabase.from.mockReturnValue(builder(() => ({ data: { id: "r1" }, error: null })));

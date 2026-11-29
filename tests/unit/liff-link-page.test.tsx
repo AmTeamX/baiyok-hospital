@@ -1,19 +1,33 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ restore: vi.fn() }));
 vi.mock("@/lib/liff-client", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/liff-client")>(), restoreLiffSession: mocks.restore }));
 import LiffLinkPage from "@/app/liff/link/page";
 import { LiffSessionError } from "@/lib/liff-client";
 beforeEach(() => { vi.clearAllMocks(); window.history.replaceState({}, "", "/liff/link"); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("linking screen", () => {
-  it("hides the linking form when LINE already has an active account", async () => {
+  it("automatically activates the only linked role", async () => {
+    const fetchContext = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchContext);
     mocks.restore.mockResolvedValue([{ linkId: "v1", role: "volunteer" }]);
     render(<LiffLinkPage />);
-    await screen.findByRole("heading", { name: "เชื่อมบัญชี LINE แล้ว" });
-    expect(screen.getByRole("link", { name: "เข้าใช้งาน" })).toBeTruthy();
+    await waitFor(() => expect(fetchContext).toHaveBeenCalledWith("/api/line/me/context", expect.objectContaining({
+      method: "POST", body: JSON.stringify({ linkId: "v1", role: "volunteer" })
+    })));
     expect(screen.queryByRole("textbox", { name: "รหัสเชื่อมบัญชี" })).toBeNull();
     expect(screen.queryByRole("button", { name: "ยินยอมและผูกบัญชี" })).toBeNull();
+  });
+  it("automatically selects the patient role for the risk assessment destination", async () => {
+    window.history.replaceState({}, "", "/liff/link?destination=risk-assessment");
+    const fetchContext = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchContext);
+    const patient = { linkId: "p1", role: "patient" };
+    mocks.restore.mockResolvedValue([{ linkId: "v1", role: "volunteer" }, patient]);
+    render(<LiffLinkPage />);
+    await waitFor(() => expect(fetchContext).toHaveBeenCalledWith("/api/line/me/context", expect.objectContaining({
+      method: "POST", body: JSON.stringify(patient)
+    })));
   });
   it("shows the code entry only for an identity that has not been linked", async () => {
     mocks.restore.mockRejectedValue(new LiffSessionError("account_not_linked"));

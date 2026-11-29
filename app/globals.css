@@ -213,6 +213,101 @@ fieldset.field { margin: var(--space-lg) 0 0; padding: var(--space-sm); border: 
 .patient-lesson label { display: flex; gap: var(--space-sm); align-items: center; min-height: 3.5rem; padding: var(--space-sm); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-md); background: var(--color-surface); }
 .patient-lesson input { width: auto; min-height: 0; accent-color: var(--color-accent); }
 
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+.risk-page { min-height: 100dvh; }
+.risk-shell { display: grid; gap: var(--space-md); padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+.risk-step { margin: 0; color: var(--color-accent-strong); font-size: var(--text-sm); font-weight: 800; }
+.risk-lead { margin-block-end: var(--space-sm); font-size: var(--text-lg); }
+.risk-card { padding: var(--space-lg); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-lg); background: var(--color-surface); }
+.risk-card p { margin: 0; }
+.risk-card-accent { border-color: var(--color-success); background: var(--color-success-soft); }
+.risk-notice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-sm); align-items: flex-start; padding: var(--space-md); border-inline-start: 0.25rem solid var(--color-accent); border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-ink-2); }
+.risk-notice svg { width: 1.25rem; flex: 0 0 auto; color: var(--color-accent-strong); }
+.risk-notice[data-tone="safe"] { border-color: var(--color-success); background: var(--color-success-soft); }
+.risk-notice[data-tone="safe"] svg { color: var(--color-success); }
+.risk-notice[data-tone="warn"] { border-color: var(--color-warning); background: var(--color-warning-soft); }
+.risk-notice[data-tone="warn"] svg { color: var(--color-warning); }
+.risk-action { min-height: 3.25rem; }
+.risk-options { display: grid; gap: var(--space-xs); margin: var(--space-lg) 0; padding: 0; border: 0; }
+.risk-options legend { margin-block-end: var(--space-sm); color: var(--color-ink); font-weight: 800; }
+.risk-choice { display: flex; min-height: 3.5rem; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; }
+.risk-choice:has(input:checked) { border-color: var(--color-success); background: var(--color-success-soft); }
+.risk-choice input { width: 1.25rem; height: 1.25rem; min-height: 0; flex: 0 0 auto; accent-color: var(--color-success); }
+.risk-choice span { min-width: 0; }
+.risk-field { display: grid; gap: var(--space-xs); margin-block: var(--space-lg); color: var(--color-ink); font-weight: 800; }
+.risk-field input { width: 100%; min-height: 3.5rem; padding-inline: var(--space-md); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-md); background: var(--color-surface); }
+.risk-field small { color: var(--color-muted); font-weight: 400; }
+.risk-summary { margin: var(--space-sm) 0; padding: var(--space-md); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-lg); }
+.risk-summary div { display: grid; grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.2fr); gap: var(--space-sm); padding-block: var(--space-xs); border-block-start: var(--rule-thin) solid var(--color-rule); }
+.risk-summary div:first-child { border-block-start: 0; }
+.risk-summary dt { color: var(--color-muted); }
+.risk-summary dd { margin: 0; color: var(--color-ink); font-weight: 800; overflow-wrap: anywhere; }
+.risk-consent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-sm); align-items: flex-start; padding: var(--space-md); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-md); cursor: pointer; }
+.risk-consent input { width: 1.25rem; height: 1.25rem; min-height: 0; accent-color: var(--color-accent); }
+.risk-result-pending { text-align: center; }
+.risk-result-pending > svg { width: 3rem; height: 3rem; color: var(--color-success); }
+.risk-footer { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-block-start: var(--rule-thin) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-xs); text-align: center; }
+.risk-footer svg { width: 1rem; flex: 0 0 auto; }
+.appointment-status, .appointment-ack-note { color: var(--color-muted); font-size: var(--text-sm); }
+.appointment-ack-note { margin-block: var(--space-xs) var(--space-md); }
+.appointment-hero .patient-primary + .patient-primary { margin-block-start: var(--space-xs); }
+
+/* Patient journey palette from the supplied prototype. */
+.risk-page, .appointment-page {
+  --journey-green: #087e62;
+  --journey-dark: #086c56;
+  --journey-mint: #e8f6f0;
+  --journey-border: #c4e4d3;
+  --journey-ink: #1d3341;
+  --journey-blue: #e9f2fa;
+  --journey-warm: #fff5df;
+}
+.liff-workspace :is(.risk-page, .appointment-page) {
+  max-width: 30rem;
+  background: var(--color-surface);
+  color: var(--journey-ink);
+}
+.liff-workspace :is(.risk-page, .appointment-page) .patient-brand {
+  min-height: 3.75rem;
+  background: var(--journey-green);
+  color: var(--color-surface);
+}
+.liff-workspace :is(.risk-page, .appointment-page) .patient-brand :is(span, small) { color: inherit; }
+.risk-shell { display: block; padding: 1.375rem clamp(1rem, 4vw, 1.25rem) 1.75rem; }
+.risk-shell h1 { font-size: 1.5rem; }
+.risk-step { color: var(--journey-dark); margin-bottom: .3rem; }
+.risk-lead { font-size: 1rem; }
+.risk-card, .risk-notice { margin-block: .875rem; }
+.risk-card { padding: 1rem; }
+.risk-card-accent, .risk-choice:has(input:checked) { border-color: var(--journey-border); background: var(--journey-mint); }
+.risk-notice { border-color: var(--journey-dark); background: var(--journey-blue); }
+.risk-notice[data-tone="safe"] { border-color: var(--journey-dark); background: var(--journey-mint); }
+.risk-notice[data-tone="warn"] { background: var(--journey-warm); }
+.risk-choice input, .risk-consent input { accent-color: var(--journey-green); }
+.risk-action { margin-block: .25rem; padding-inline: .75rem; }
+.risk-action.primary, .liff-workspace .appointment-page .appointment-hero button.patient-primary {
+  background: var(--journey-green);
+  color: var(--color-surface);
+  border-color: var(--journey-green);
+}
+.risk-action.secondary { color: var(--journey-dark); border-color: var(--journey-border); }
+.liff-workspace .appointment-page .appointment-hero {
+  background: var(--journey-mint);
+  border: 1px solid var(--journey-border);
+  text-align: center;
+}
+.appointment-page .date-block { display: grid; justify-items: center; gap: .35rem; color: var(--journey-dark); }
+.appointment-page .date-block > strong { font-size: 4.125rem; line-height: 1.05; }
+.appointment-page .date-block > span:first-child { font-size: 1rem; }
+.appointment-page .appointment-meta { justify-items: center; border-top: 1px solid var(--journey-border); padding-top: .75rem; }
+.appointment-page .patient-primary { min-height: 3rem; }
+.liff-workspace:has(:is(.risk-page, .appointment-page)) .liff-bottom-nav { width: min(100%, 30rem); }
+
+@media (max-width: 360px) {
+  .risk-shell { padding-inline: var(--space-sm); }
+  .risk-summary div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
 .login-page { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-md); background: var(--color-paper); color: var(--color-ink); }
 .login-card { display: grid; width: min(64rem, 100%); overflow: clip; border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-ink); box-shadow: 0 1.5rem 4rem var(--color-shadow); }
 .login-copy, .login-form { padding: clamp(var(--space-xl), 6vw, var(--space-3xl)); }

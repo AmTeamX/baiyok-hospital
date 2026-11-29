@@ -7,9 +7,11 @@ beforeEach(() => { vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("volunteer opens a task", () => {
   it("shows patient, appointment, contact and result choices after following a case link", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ ok: true, task: { ...task, assignmentNote: "นัดโทรช่วงบ่าย" } })));
     render(<VolunteerTaskDetailPage />);
     await screen.findByRole("heading", { name: "ผู้ป่วยทดสอบ" });
     expect(screen.getByText("คลินิกทดสอบ")).toBeTruthy();
+    expect(screen.getByText("นัดโทรช่วงบ่าย")).toBeTruthy();
     expect(screen.getByRole("link", { name: /โทรหาผู้ป่วย/ }).getAttribute("href")).toBe("tel:0800000000");
     expect(screen.getByRole("radio", { name: "ติดต่อได้และยืนยันว่าจะมา" })).toBeTruthy();
   });

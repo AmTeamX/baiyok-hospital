@@ -59,61 +59,16 @@ function liffUrl(baseUrl: string, path: string) {
 }
 
 export function buildRichMenuSpecs(baseUrl: string): RichMenuSpec[] {
-  const box = { x: 0, y: 0, width: 2500, height: 1686 };
-  const areas = (actions: RichMenuAction[]): RichMenuArea[] => {
-    const rows = 2;
-    const cols = 2;
-    return actions.map((action, index) => ({
-      bounds: {
-        x: Math.round((index % cols) * (box.width / cols)),
-        y: Math.round(Math.floor(index / cols) * (box.height / rows)),
-        width: Math.round(box.width / cols),
-        height: Math.round(box.height / rows)
-      },
-      action
-    }));
+  const bounds = { x: 0, y: 0, width: 2500, height: 1686 };
+  const destinations: Record<RichMenuKind, string> = {
+    default: "link", patient: "appointments", volunteer: "volunteer", multi: "context"
   };
-  return [
-    {
-      kind: "default",
-      name: "srkolo-default",
-      chatBarText: "ผูกบัญชี LINE",
-      areas: [{ bounds: box, action: { type: "uri", uri: liffUrl(baseUrl, "/liff/link") } }]
-    },
-    {
-      kind: "patient",
-      name: "srkolo-patient",
-      chatBarText: "เมนูผู้ป่วย",
-      areas: areas([
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/appointments") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/education") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/problem") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/consult") }
-      ])
-    },
-    {
-      kind: "volunteer",
-      name: "srkolo-volunteer",
-      chatBarText: "เมนู อสม.",
-      areas: areas([
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/volunteer") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/volunteer?filter=urgent") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/volunteer?filter=new") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/volunteer/contact-nurse") }
-      ])
-    },
-    {
-      kind: "multi",
-      name: "srkolo-multi",
-      chatBarText: "เลือกโหมด",
-      areas: areas([
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/context?role=patient") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/context?role=volunteer") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/appointments") },
-        { type: "uri", uri: liffUrl(baseUrl, "/liff/volunteer") }
-      ])
-    }
-  ];
+  return (Object.keys(destinations) as RichMenuKind[]).map((kind) => ({
+    kind,
+    name: `srkolo-${kind}`,
+    chatBarText: "เปิดเว็บ",
+    areas: [{ bounds, action: { type: "uri", uri: liffUrl(baseUrl, `/liff/${destinations[kind]}`) } }]
+  }));
 }
 
 function authorized(token: string) {

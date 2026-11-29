@@ -19,13 +19,22 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: true, mode: "demo", requests: [] });
   }
 
-  const { data, error } = await createAdminClient().rpc("search_patient_requests", {
+  const db = createAdminClient();
+  const { data, error } = await db.rpc("search_patient_requests", {
     p_service_unit_id: staff.serviceUnitId,
     p_status: status
   });
   if (error) return NextResponse.json({ ok: false, error: "query_failed" }, { status: 500 });
 
   const payload = data as { rows?: Record<string, unknown>[] } | null;
+  const rescheduleIds = (payload?.rows ?? []).filter((row) => row.reason_code === "reschedule_appointment").map((row) => String(row.id));
+  const requestedTimes = new Map<string, string>();
+  if (rescheduleIds.length) {
+    const { data: dates, error: dateError } = await db.from("patient_requests")
+      .select("id, requested_appointment_at").in("id", rescheduleIds);
+    if (dateError) return NextResponse.json({ ok: false, error: "query_failed" }, { status: 500 });
+    for (const row of dates) requestedTimes.set(row.id, row.requested_appointment_at);
+  }
   const requests = (payload?.rows ?? []).map((row) => ({
     id: String(row.id),
     requestType: String(row.request_type),
@@ -39,6 +48,7 @@ export async function GET(request: Request) {
     assigneeName: row.assignee_name ?? null,
     appointmentId: row.appointment_id ?? null,
     appointmentAt: row.appointment_at ?? null,
+    requestedAppointmentAt: requestedTimes.get(String(row.id)) ?? null,
     appointmentClinic: row.appointment_clinic ?? null,
     patientId: row.patient_id ?? null,
     staffResponse: row.staff_response ?? null,
@@ -48,5 +58,5 @@ export async function GET(request: Request) {
     resolvedAt: row.resolved_at ?? null
   }));
 
-  return NextResponse.json({ ok: true, mode: "database", requests });
+  return NextResponse.json({ ok: true, mode: "database", requests, canManageSlots: staff.role === "admin" });
 }

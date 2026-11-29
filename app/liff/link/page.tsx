@@ -26,8 +26,8 @@ export default function LiffLinkPage() {
         setContexts(linkedContexts);
         const params = new URLSearchParams(window.location.search);
         if (linkedContexts.length > 0) {
-          const destination = params.get("destination");
-          const allowed = ["appointments", "education", "problem", "consult", "volunteer", "volunteer/contact-nurse", "context"];
+          const destination = params.get("destination") ?? (linkedContexts.length === 1 ? (linkedContexts[0].role === "volunteer" ? "volunteer" : "appointments") : null);
+          const allowed = ["appointments", "risk-assessment", "education", "problem", "consult", "volunteer", "volunteer/contact-nurse", "context"];
           if (destination && (allowed.includes(destination) || /^volunteer\/tasks\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(destination))) {
             const role = destination.startsWith("volunteer") ? "volunteer" : "patient";
             const context = linkedContexts.find((item) => item.role === role);
@@ -88,6 +88,15 @@ export default function LiffLinkPage() {
         throw new Error(reason);
       }
 
+      if (body.session) {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.has("destination") || params.get("destination") === "context") {
+          params.set("destination", body.role === "volunteer" ? "volunteer" : "appointments");
+        }
+        params.delete("code");
+        window.location.replace(`/liff/link?${params}`);
+        return;
+      }
       setMenuPending(body.richMenuStatus !== "linked");
       setPhase("success");
     } catch (error) {
@@ -144,8 +153,8 @@ export default function LiffLinkPage() {
           <section className="appointment-hero">
             <h2>ผูกบัญชีสำเร็จ</h2>
             <p>คุณสามารถกลับไปที่แอป LINE เพื่อใช้งานเมนูได้เลย</p>
-            {menuPending && <p role="status">บัญชีเชื่อมแล้ว แต่เมนู LINE ยังอัปเดตไม่สำเร็จ กรุณาแจ้งเจ้าหน้าที่ ระหว่างนี้กดเลือกโหมดด้านล่างได้</p>}
-            <a className="button patient-primary" href="/liff/context">เลือกโหมดการใช้งาน</a>
+            {menuPending && <p role="status">บัญชีเชื่อมแล้ว แต่เมนู LINE ยังอัปเดตไม่สำเร็จ กรุณาแจ้งเจ้าหน้าที่</p>}
+            <a className="button patient-primary" href="/liff/context">เข้าใช้งาน</a>
           </section>
         )}
       </main>

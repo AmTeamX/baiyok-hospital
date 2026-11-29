@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     reasonCode?: unknown;
     note?: unknown;
     appointmentId?: unknown;
+    requestedAppointmentAt?: unknown;
   };
   if (!isValidPatientRequestType(body.requestType)) {
     return NextResponse.json({ ok: false, error: "invalid_request_type" }, { status: 422 });
@@ -69,6 +70,23 @@ export async function POST(request: Request) {
   const appointmentId = typeof body.appointmentId === "string" && uuidPattern.test(body.appointmentId) ? body.appointmentId : null;
 
   const supabase = createAdminClient();
+  let requestedAppointmentAt: string | undefined;
+  if (body.reasonCode === "reschedule_appointment") {
+    const time = typeof body.requestedAppointmentAt === "string" ? Date.parse(body.requestedAppointmentAt) : NaN;
+    if (!appointmentId || !Number.isFinite(time) || time <= Date.now()) {
+      return NextResponse.json({ error: "กรุณาเลือกนัดเดิมและวันนัดใหม่" }, { status: 422 });
+    }
+    const { data: patient, error: patientError } = await supabase.from("patients")
+      .select("service_unit_id").eq("id", result.identity.patientId).single();
+    if (patientError) return NextResponse.json({ error: "โหลดหน่วยบริการไม่สำเร็จ" }, { status: 500 });
+    if (!patient?.service_unit_id) return NextResponse.json({ error: "ไม่พบหน่วยบริการของผู้ป่วย" }, { status: 422 });
+    const { data: slot, error: slotError } = await supabase.from("reschedule_slots")
+      .select("appointment_at").eq("service_unit_id", patient.service_unit_id)
+      .eq("appointment_at", new Date(time).toISOString()).maybeSingle();
+    if (slotError) return NextResponse.json({ error: "ตรวจสอบวันนัดไม่สำเร็จ" }, { status: 500 });
+    if (!slot) return NextResponse.json({ error: "วันนัดนี้ไม่ได้เปิดให้เลือก" }, { status: 422 });
+    requestedAppointmentAt = slot.appointment_at;
+  }
   let recipientLineAccountId: string | null = null;
   const { data: activeLink } = await supabase
     .from("line_account_links")
@@ -82,12 +100,15 @@ export async function POST(request: Request) {
   if (appointmentId) {
     const { data: appointment, error: appointmentError } = await supabase
       .from("appointments")
-      .select("id")
+      .select("id, appointment_at")
       .eq("id", appointmentId)
       .eq("patient_id", result.identity.patientId)
       .maybeSingle();
     if (appointmentError) return NextResponse.json({ ok: false, error: "query_failed" }, { status: 500 });
     if (!appointment) return NextResponse.json({ ok: false, error: "invalid_appointment" }, { status: 422 });
+    if (requestedAppointmentAt && Date.parse(requestedAppointmentAt) === Date.parse(appointment.appointment_at)) {
+      return NextResponse.json({ error: "กรุณาเลือกวันและเวลาอื่นจากนัดเดิม" }, { status: 422 });
+    }
   }
 
   const { data, error } = await supabase
@@ -97,7 +118,8 @@ export async function POST(request: Request) {
       request_type: type,
       reason_code: body.reasonCode as string,
       note,
-      appointment_id: appointmentId
+      appointment_id: appointmentId,
+      ...(requestedAppointmentAt ? { requested_appointment_at: requestedAppointmentAt } : {})
     })
     .select("id")
     .single();

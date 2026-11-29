@@ -15,7 +15,7 @@ export function LiffNavigation() {
     { href: "/liff/context", label: "บัญชี", icon: UserRound }
   ] : [
     { href: "/liff/appointments", label: "วันนัด", icon: CalendarDays },
-    { href: "/liff/education", label: "ดูแลสุขภาพ", icon: HeartPulse },
+    { href: "/liff/risk-assessment", label: "ประเมินหัวใจ", icon: HeartPulse },
     { href: "/liff/consult", label: "ปรึกษา", icon: MessageCircle },
     { href: "/liff/context", label: "บัญชี", icon: UserRound }
   ];

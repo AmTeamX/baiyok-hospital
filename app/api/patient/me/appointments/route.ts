@@ -13,7 +13,7 @@ export async function GET() {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("appointments")
-    .select("id, appointment_at, clinic, status")
+    .select("id, appointment_at, clinic, location, status, updated_at, appointment_events(event_type)")
     .eq("patient_id", result.identity.patientId)
     .order("appointment_at", { ascending: true })
     .limit(50);
@@ -24,7 +24,10 @@ export async function GET() {
     id: item.id,
     appointmentAt: item.appointment_at,
     clinic: item.clinic,
-    status: item.status
+    location: item.location,
+    status: item.status,
+    updatedAt: item.updated_at,
+    acknowledged: Array.isArray(item.appointment_events) && item.appointment_events.some((event) => event.event_type === "acknowledged")
   }));
   const appointments = mapped
     .filter((item) => ["scheduled", "rescheduled"].includes(item.status) && new Date(item.appointmentAt).getTime() >= now)
