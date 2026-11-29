@@ -4,6 +4,7 @@ import "@fontsource-variable/noto-sans-thai";
 import "../tokens.css";
 import "./globals.css";
 import "./workspace.css";
+import "./theme.css";
 import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {

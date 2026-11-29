@@ -82,28 +82,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   async function signOut() { const supabase = createBrowserSupabase(); await supabase?.auth.signOut(); window.location.href = "/login"; }
   if (isPublicView) return <>{children}</>;
 
+  const currentLabel = allItems.find((item) => active(item.href))?.label ?? "รายละเอียดงาน";
+  const roleLabel = roleNames[profile?.role ?? ""] ?? (process.env.NEXT_PUBLIC_SUPABASE_URL ? "กำลังตรวจสอบสิทธิ์" : "โหมดสาธิต");
+  const quickTabs = [
+    { href: "/", label: "ศูนย์งาน", icon: House },
+    { href: "/patients", label: "ผู้ป่วย", icon: Users },
+    { href: "/cases", label: "เคส", icon: ClipboardList },
+    { href: "/queue", label: "เช็กอิน", icon: CalendarCheck }
+  ];
+
   return (
     <div className="app-frame">
       <a className="skip-link" href="#main-content">ข้ามไปเนื้อหาหลัก</a>
       <aside className={`sidebar ${menuOpen ? "is-open" : ""}`} aria-label="เมนูหลัก">
-        <div className="brand"><span className="brand-mark"><HeartPulse size={21} /></span><span><strong>CareBack</strong><small>รพ.สต. สระโคล่</small></span><button className="icon-button sidebar-close" onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู"><X size={19} /></button></div>
+        <div className="brand"><span className="brand-mark"><HeartPulse size={20} /></span><span><strong>CareBack</strong><small>รพ.สต. สระโคล่</small></span><button className="icon-button sidebar-close" onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู"><X size={19} /></button></div>
+        <button className="sidebar-search" onClick={() => { setMenuOpen(false); setSearchOpen(true); }}><Search size={16} /><span>ค้นหาเมนู</span><kbd>⌘K</kbd></button>
         <nav className="side-nav">
           {visibleGroups.map((group) => <section className="nav-group" key={group.label}><p>{group.label}</p>{group.items.map((item) => <Link key={item.href} href={item.href} className={active(item.href) ? "active" : ""} aria-current={active(item.href) ? "page" : undefined}><item.icon size={18} /><span>{item.label}</span></Link>)}</section>)}
         </nav>
-        <div className="sidebar-note"><CalendarDays size={17} /><span>รอบดำเนินงาน<strong>{periodLabel}</strong></span></div>
+        <div className="sidebar-foot">
+          <div className="sidebar-note"><CalendarDays size={16} /><span>รอบดำเนินงาน <strong>{periodLabel}</strong></span></div>
+          <div className="sidebar-profile"><span className="staff-avatar" aria-hidden="true">{profile?.name?.slice(0, 1) ?? "จ"}</span><span className="staff-copy"><strong>{profile?.name ?? "เจ้าหน้าที่"}</strong><small>{roleLabel}</small></span><button className="icon-button" onClick={signOut} aria-label="ออกจากระบบ" title="ออกจากระบบ"><LogOut size={17} /></button></div>
+        </div>
       </aside>
 
       <div className="work-area">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="เปิดเมนู"><Menu size={21} /></button>
-          <div className="topbar-context"><span>พื้นที่ทำงาน</span><strong>{allItems.find((item) => active(item.href))?.label ?? "รายละเอียดงาน"}</strong></div>
+          <nav className="topbar-crumbs" aria-label="ตำแหน่งปัจจุบัน">
+            {breadcrumbs.length === 0 ? <strong aria-current="page">{currentLabel}</strong> : <><Link href="/">ศูนย์งาน</Link>{breadcrumbs.map((segment, index) => { const href = `/${breadcrumbs.slice(0, index + 1).join("/")}`; const isLast = index === breadcrumbs.length - 1; return <span key={href}><ChevronRight size={14} aria-hidden="true" />{isLast ? <strong aria-current="page">{routeNames[segment] ?? "รายละเอียด"}</strong> : <Link href={href}>{routeNames[segment] ?? "รายละเอียด"}</Link>}</span>; })}</>}
+          </nav>
           <button className="search-pill" onClick={() => setSearchOpen(true)} aria-label="ค้นหาเมนูและทางลัด (Command K)"><Search size={17} /><span>ค้นหาเมนูและทางลัด</span><kbd>⌘ K</kbd></button>
           <Link className="icon-button help-button" href="/education" aria-label="สื่อสุขภาพ" title="สื่อสุขภาพ"><CircleHelp size={19} /></Link>
-          <div className="staff-chip"><span className="staff-avatar" aria-hidden="true">{profile?.name?.slice(0, 1) ?? "จ"}</span><span className="staff-copy"><strong>{profile?.name ?? "เจ้าหน้าที่"}</strong><small>{roleNames[profile?.role ?? ""] ?? (process.env.NEXT_PUBLIC_SUPABASE_URL ? "กำลังตรวจสอบสิทธิ์" : "โหมดสาธิต")}</small></span><button className="icon-button" onClick={signOut} aria-label="ออกจากระบบ" title="ออกจากระบบ"><LogOut size={17} /></button></div>
         </header>
-        {breadcrumbs.length > 0 && <nav className="breadcrumbs" aria-label="ตำแหน่งปัจจุบัน"><Link href="/">ศูนย์งาน</Link>{breadcrumbs.map((segment, index) => { const href = `/${breadcrumbs.slice(0, index + 1).join("/")}`; const isLast = index === breadcrumbs.length - 1; return <span key={href}><ChevronRight size={14} />{isLast ? <strong aria-current="page">{routeNames[segment] ?? "รายละเอียด"}</strong> : <Link href={href}>{routeNames[segment] ?? "รายละเอียด"}</Link>}</span>; })}</nav>}
         <main id="main-content" tabIndex={-1}>{children}</main>
       </div>
+
+      <nav className="staff-tabbar" aria-label="เมนูลัด">
+        {quickTabs.map((item) => <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}><item.icon size={20} /><span>{item.label}</span></Link>)}
+        <button onClick={() => setMenuOpen(true)} aria-label="เปิดเมนูทั้งหมด"><Menu size={20} /><span>เมนู</span></button>
+      </nav>
 
       {menuOpen && <button className="menu-backdrop" aria-label="ปิดเมนู" onClick={() => setMenuOpen(false)} />}
       {searchOpen && <div className="command-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}><section className="command-panel" role="dialog" aria-modal="true" aria-label="ค้นหาเมนูและทางลัด"><div className="command-input"><Search size={20} /><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="พิมพ์ชื่อเมนู เช่น ผู้ป่วย หรือ คิว" aria-label="คำค้น" /><button className="icon-button" onClick={() => setSearchOpen(false)} aria-label="ปิด"><X size={18} /></button></div><div className="command-meta"><span>ทางลัดทั้งหมด</span><kbd>ESC ปิด</kbd></div><div className="command-results">{searchResults.map((item) => <Link key={item.href} href={item.href} className="command-item" onClick={() => setSearchOpen(false)}><span className="command-icon"><item.icon size={18} /></span><span><strong>{item.label}</strong><small>{item.description}</small></span><ChevronRight size={16} /></Link>)}{searchResults.length === 0 && <div className="command-empty"><Search size={20} /><strong>ไม่พบเมนูที่ค้นหา</strong><small>ลองใช้คำสั้นลง หรือค้นจากชื่องาน</small></div>}</div></section></div>}

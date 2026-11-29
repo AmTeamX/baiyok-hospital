@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, CircleAlert, Clock3, UserRoundCheck } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CheckCircle2, CircleAlert, Clock3, UserRoundCheck } from "lucide-react";
 import { getDashboardData } from "@/lib/data";
 
 export default async function DashboardPage() {
   const { mode, stats, patients } = await getDashboardData();
   const today = new Intl.DateTimeFormat("th-TH", { dateStyle: "full", timeZone: "Asia/Bangkok" }).format(new Date());
   return <div className="page-shell">
-    <div className="page-heading"><div><p className="eyebrow">{today}</p><h1>ศูนย์งานติดตามผู้ป่วย</h1><p>เริ่มจากงานเร่งด่วน ตรวจความคืบหน้า และไปยังงานประจำวันได้จากจุดเดียว</p></div><Link className="button primary" href="/patients/import">นำเข้ารายการนัด</Link></div>
+    <section className="dash-hero"><div><span className="date-chip"><CalendarDays size={14} aria-hidden="true" />{today}</span><h1>ศูนย์งานติดตามผู้ป่วย</h1><p>เริ่มจากงานเร่งด่วน ตรวจความคืบหน้า และไปยังงานประจำวันได้จากจุดเดียว</p></div><div className="dash-hero-actions"><Link className="button secondary" href="/queue">เช็กอินนัดวันนี้</Link><Link className="button primary" href="/patients/import">นำเข้ารายการนัด</Link></div></section>
     {mode === "demo" && <div className="demo-banner"><CircleAlert size={18} /><span><strong>โหมดสาธิต</strong> ระบบจะแสดงข้อมูลตัวอย่างจนกว่าจะเชื่อม Supabase</span></div>}
     <section className="stats-grid" aria-label="สถิติการติดตาม">
       {stats.map((stat) => <article className={`stat-card tone-${stat.tone}`} key={stat.label}><span>{stat.label}</span><strong>{stat.value}</strong><small>{stat.helper}</small></article>)}

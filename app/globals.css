@@ -252,15 +252,15 @@ fieldset.field { margin: var(--space-lg) 0 0; padding: var(--space-sm); border: 
 .appointment-ack-note { margin-block: var(--space-xs) var(--space-md); }
 .appointment-hero .patient-primary + .patient-primary { margin-block-start: var(--space-xs); }
 
-/* Patient journey palette from the supplied prototype. */
+/* Patient journey palette — mapped onto Clinic Emerald tokens. */
 .risk-page, .appointment-page {
-  --journey-green: #087e62;
-  --journey-dark: #086c56;
-  --journey-mint: #e8f6f0;
-  --journey-border: #c4e4d3;
-  --journey-ink: #1d3341;
-  --journey-blue: #e9f2fa;
-  --journey-warm: #fff5df;
+  --journey-green: var(--color-accent);
+  --journey-dark: var(--color-accent-strong);
+  --journey-mint: var(--color-accent-soft);
+  --journey-border: color-mix(in oklch, var(--color-accent) 28%, var(--color-rule));
+  --journey-ink: var(--color-ink);
+  --journey-blue: var(--color-info-soft);
+  --journey-warm: var(--color-warning-soft);
 }
 .liff-workspace :is(.risk-page, .appointment-page) {
   max-width: 30rem;
