@@ -193,7 +193,7 @@ export function PatientDetail({ id }: { id: string }) {
   }
 
   const visibleAppointments = detail.appointments.filter(({ status, followUp }) =>
-    status !== "attended" && followUp?.status !== "closed" && followUp?.status !== "returned"
+    status !== "attended" && status !== "cancelled" && followUp?.status !== "closed" && followUp?.status !== "returned"
   );
 
   return (

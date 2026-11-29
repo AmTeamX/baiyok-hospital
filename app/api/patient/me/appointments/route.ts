@@ -34,7 +34,7 @@ export async function GET() {
     .filter((item) => !item.completedFollowUp && ["scheduled", "rescheduled"].includes(item.status) && new Date(item.appointmentAt).getTime() >= now)
     .slice(0, 20);
   const history = mapped
-    .filter((item) => new Date(item.appointmentAt).getTime() < now && ["scheduled", "rescheduled", "attended", "missed", "cancelled"].includes(item.status))
+    .filter((item) => new Date(item.appointmentAt).getTime() < now && ["scheduled", "rescheduled", "attended", "missed"].includes(item.status))
     .filter((item) => item.status !== "rescheduled")
     .sort((a, b) => new Date(b.appointmentAt).getTime() - new Date(a.appointmentAt).getTime())
     .slice(0, 10);

@@ -61,6 +61,7 @@ describe("case management API", () => {
     mocks.admin.mockReturnValue({ from: vi.fn(() => chain) });
     expect((await GET(new Request("http://localhost/api/cases?assignee=unassigned"))).status).toBe(200);
     expect(chain.eq).toHaveBeenCalledWith("appointment.patient.service_unit_id", staff.serviceUnitId);
+    expect(chain.not).toHaveBeenCalledWith("appointment.status", "in", "(attended,cancelled)");
     expect(chain.is).toHaveBeenCalledWith("assigned_volunteer_id", null);
     expect((await appointmentGET(new Request(`http://localhost/api/cases/appointment?appointmentId=${id}`))).status).toBe(404);
     expect(chain.eq).toHaveBeenCalledWith("patients.service_unit_id", staff.serviceUnitId);
