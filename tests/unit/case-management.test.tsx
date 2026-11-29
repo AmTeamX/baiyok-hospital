@@ -23,8 +23,8 @@ describe("case management workflow", () => {
   });
   it("prefills the requested appointment and creates a case before opening the canonical case ID", async () => {
     render(<CreateCase />);
-    const radio = await screen.findByRole("radio");
-    expect((radio as HTMLInputElement).checked).toBe(true);
+    const select = await screen.findByRole("combobox", { name: "นัดที่ต้องติดตาม" });
+    expect((select as HTMLSelectElement).value).toBe("appointment-1");
     fireEvent.click(screen.getByRole("button", { name: "สร้างเคสติดตาม" }));
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/follow-up/case-1"));
     const calls = vi.mocked(fetch).mock.calls;
@@ -35,14 +35,14 @@ describe("case management workflow", () => {
     vi.mocked(fetch).mockImplementation(async (url) => url === "/api/volunteers" ? json({ mode: "database", volunteers: [] }) : json({ patient, appointments: [{ ...appointment, followUp: { id: "existing-case" } }] }));
     render(<CreateCase />);
     expect((await screen.findByRole("link", { name: "เปิดเคสเดิม →" })).getAttribute("href")).toBe("/follow-up/existing-case");
-    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "นัดที่ต้องติดตาม" })).toBeNull();
     expect((screen.getByRole("button", { name: "สร้างเคสติดตาม" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("resolves appointment-only links to the correct patient before selecting the appointment", async () => {
     mocks.params = new URLSearchParams("appointmentId=appointment-1");
     vi.mocked(fetch).mockImplementation(async (url) => url === "/api/volunteers" ? json({ mode: "database", volunteers: [] }) : String(url).startsWith("/api/cases/appointment") ? json({ patientId: "patient-1" }) : json({ patient, appointments: [appointment] }));
     render(<CreateCase />);
-    expect((await screen.findByRole("radio") as HTMLInputElement).checked).toBe(true);
+    expect((await screen.findByRole("combobox", { name: "นัดที่ต้องติดตาม" }) as HTMLSelectElement).value).toBe("appointment-1");
     expect(screen.getByText("ผู้ป่วยทดสอบ")).toBeTruthy();
   });
   it("explains a legacy appointment link instead of claiming the case has disappeared", async () => {

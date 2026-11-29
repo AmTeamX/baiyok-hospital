@@ -8,6 +8,14 @@ import { CASE_PRIORITY_LABELS } from "@/lib/cases";
 type Patient = { id: string; fullName: string; hn: string };
 type Appointment = { id: string; appointmentAt: string; clinic: string; status: string; followUp: { id: string } | null };
 type PatientDetail = { patient: Patient & { assigneeName: string | null }; appointments: Appointment[] };
+
+function canCreateCase(appointment: Appointment) {
+  return !appointment.followUp && ["scheduled", "missed"].includes(appointment.status);
+}
+
+const appointmentDate = new Intl.DateTimeFormat("th-TH", {
+  timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short"
+});
 export function CreateCase() {
   const params = useSearchParams();
   const router = useRouter();
@@ -41,7 +49,7 @@ export function CreateCase() {
     const controller = new AbortController();
     if (!patientId) { setPatient(null); return; }
     setLoading(true); setPatient(null); setAppointmentId(""); setError("");
-    void fetch(`/api/patients/${patientId}`, { signal: controller.signal }).then(async (r) => { const result = await r.json(); if (!r.ok) throw new Error("โหลดข้อมูลผู้ป่วยไม่สำเร็จ กรุณาลองใหม่"); setPatient(result); if (result.appointments.some((a: Appointment) => a.id === requestedAppointment && !a.followUp && ["scheduled", "missed"].includes(a.status))) setAppointmentId(requestedAppointment); }).catch((e) => { if (!controller.signal.aborted) setError(e.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    void fetch(`/api/patients/${patientId}`, { signal: controller.signal }).then(async (r) => { const result = await r.json(); if (!r.ok) throw new Error("โหลดข้อมูลผู้ป่วยไม่สำเร็จ กรุณาลองใหม่"); setPatient(result); if (result.appointments.some((a: Appointment) => a.id === requestedAppointment && canCreateCase(a))) setAppointmentId(requestedAppointment); }).catch((e) => { if (!controller.signal.aborted) setError(e.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [patientId, retry, requestedAppointment]);
   useEffect(() => { let active = true; void fetch("/api/volunteers").then(async (r) => { const result = await r.json(); if (!r.ok || result.mode !== "database") throw new Error(); if (active) setVolunteers((result.volunteers ?? []).filter((v: { active: boolean }) => v.active)); }).catch(() => { if (active) setVolunteerError(true); }); return () => { active = false; }; }, []);
@@ -51,8 +59,13 @@ export function CreateCase() {
     try { const response = await fetch(`/api/patients?q=${encodeURIComponent(query.trim())}`); const result = await response.json(); if (!response.ok) throw new Error("ค้นหาผู้ป่วยไม่สำเร็จ"); setResults(result.patients ?? []); }
     catch (cause) { setError((cause as Error).message); } finally { setSearching(false); }
   }
+  const eligibleAppointments = patient?.appointments.filter(canCreateCase) ?? [];
+  const selectedAppointment = eligibleAppointments.find((item) => item.id === appointmentId);
+  const existingCase = patient?.appointments.find((item) => item.id === requestedAppointment)?.followUp;
   async function create(event: React.FormEvent) {
-    event.preventDefault(); setSaving(true); setError("");
+    event.preventDefault();
+    if (!selectedAppointment || saving) return;
+    setSaving(true); setError("");
     try { const response = await fetch("/api/cases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ appointmentId, priority, volunteerId: volunteerId || null, note }) }); const result = await response.json(); if (!response.ok) throw new Error(result.error || "สร้างเคสไม่สำเร็จ"); router.push(`/follow-up/${result.id}`); }
     catch (cause) { setError((cause as Error).message); setSaving(false); }
   }
@@ -92,20 +105,20 @@ export function CreateCase() {
 
       {patient && (
         <div className="case-appointment-list">
-          <span className="case-list-label">นัดที่ต้องติดตาม <span aria-hidden="true">*</span></span>
-          {patient.appointments.length === 0 ? (
-            <div className="state-banner">ผู้ป่วยยังไม่มีนัด <Link href={`/patients/${patientId}`} className="text-link">ไปเพิ่มนัดในข้อมูลผู้ป่วย</Link></div>
-          ) : patient.appointments.map((a) => (
-            <div key={a.id} className="case-appointment-choice">
-              {a.followUp ? (
-                <><span><strong>{a.clinic}</strong><small>{new Date(a.appointmentAt).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })} · มีเคสแล้ว</small></span><Link className="text-link" href={`/follow-up/${a.followUp.id}`}>เปิดเคสเดิม →</Link></>
-              ) : ["scheduled", "missed"].includes(a.status) ? (
-                <label><input type="radio" name="appointment" required checked={appointmentId === a.id} onChange={() => setAppointmentId(a.id)} /><span><strong>{a.clinic}</strong><small>{new Date(a.appointmentAt).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" })} · {a.status === "missed" ? "ขาดนัด" : "นัดหมาย"}</small></span></label>
-              ) : (
-                <span><strong>{a.clinic}</strong><small>นัดสิ้นสุดแล้ว — สร้างเคสไม่ได้</small></span>
-              )}
-            </div>
-          ))}
+          {eligibleAppointments.length ? (
+            <label className="field">
+              <span>นัดที่ต้องติดตาม</span>
+              <select value={appointmentId} disabled={saving} onChange={(event) => setAppointmentId(event.target.value)}>
+                <option value="">เลือกนัดที่ต้องติดตาม</option>
+                {eligibleAppointments.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {appointmentDate.format(new Date(item.appointmentAt))} · {item.clinic} · {item.status === "missed" ? "ขาดนัด" : "นัดหมาย"}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : <p>ไม่มีนัดที่สร้างเคสติดตามได้</p>}
+          {existingCase && <Link className="text-link" href={`/follow-up/${existingCase.id}`}>เปิดเคสเดิม →</Link>}
         </div>
       )}
     </section>
@@ -134,7 +147,7 @@ export function CreateCase() {
           <label className="field"><span>รายละเอียดสำหรับผู้ติดตาม</span><textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="สิ่งที่ต้องติดตามหรือข้อควรทราบ" /></label>
           <div className="case-create-actions">
             <Link className="button secondary" href="/cases">ยกเลิก</Link>
-            <button className="button primary" disabled={!appointmentId || saving}>{saving ? "กำลังสร้างเคส…" : "สร้างเคสติดตาม"}</button>
+            <button className="button primary" disabled={!selectedAppointment || saving}>{saving ? "กำลังสร้างเคส…" : "สร้างเคสติดตาม"}</button>
           </div>
         </section>
       </form>
