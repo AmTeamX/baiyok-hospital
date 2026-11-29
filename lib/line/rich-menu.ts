@@ -49,16 +49,14 @@ export function getRichMenuIds(): Record<RichMenuKind, string | null> {
   };
 }
 
-function liffUrl(baseUrl: string, path: string) {
+function liffUrl(destination: string) {
   const liffId = process.env.NEXT_PUBLIC_LIFF_ID?.trim();
   if (!liffId) throw new Error("NEXT_PUBLIC_LIFF_ID is required for rich menu links");
-  const target = new URL(path, baseUrl);
-  const query = new URLSearchParams(target.search);
-  query.set("destination", target.pathname.replace(/^\/liff\//, ""));
+  const query = new URLSearchParams({ destination });
   return `https://liff.line.me/${liffId}?${query.toString()}`;
 }
 
-export function buildRichMenuSpecs(baseUrl: string): RichMenuSpec[] {
+export function buildRichMenuSpecs(): RichMenuSpec[] {
   const bounds = { x: 0, y: 0, width: 2500, height: 1686 };
   const destinations: Record<RichMenuKind, string> = {
     default: "link", patient: "appointments", volunteer: "volunteer", multi: "context"
@@ -67,7 +65,7 @@ export function buildRichMenuSpecs(baseUrl: string): RichMenuSpec[] {
     kind,
     name: `srkolo-${kind}`,
     chatBarText: "เปิดเว็บ",
-    areas: [{ bounds, action: { type: "uri", uri: liffUrl(baseUrl, `/liff/${destinations[kind]}`) } }]
+    areas: [{ bounds, action: { type: "uri", uri: liffUrl(destinations[kind]) } }]
   }));
 }
 
@@ -128,9 +126,8 @@ export function richMenuVersionName(spec: RichMenuSpec): string {
 }
 
 export async function resolveRichMenuId(kind: RichMenuKind, deps: RichMenuDeps): Promise<string | null> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (baseUrl && process.env.NEXT_PUBLIC_LIFF_ID) {
-    const spec = buildRichMenuSpecs(baseUrl).find((item) => item.kind === kind)!;
+  if (process.env.NEXT_PUBLIC_LIFF_ID?.trim()) {
+    const spec = buildRichMenuSpecs().find((item) => item.kind === kind)!;
     const response = await (deps.fetchImpl ?? fetch)(`${LINE_API}/richmenu/list`, { headers: authorized(deps.channelAccessToken) });
     if (!response.ok) throw new Error(`LINE list rich menus failed: ${response.status}`);
     const body = await response.json() as { richmenus?: Array<{ richMenuId: string; name: string }> };

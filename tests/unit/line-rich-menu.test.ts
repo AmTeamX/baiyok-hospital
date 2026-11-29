@@ -20,7 +20,7 @@ describe("selectRichMenuKind", () => {
 
 describe("buildRichMenuSpecs", () => {
   it("builds one full-size Open Web button per role", () => {
-    const specs = buildRichMenuSpecs("https://app.example");
+    const specs = buildRichMenuSpecs();
     expect(specs.map((spec) => spec.name)).toEqual(["srkolo-default", "srkolo-patient", "srkolo-volunteer", "srkolo-multi"]);
     for (const spec of specs) {
       expect(spec.chatBarText).toBe("เปิดเว็บ");
@@ -33,7 +33,7 @@ describe("buildRichMenuSpecs", () => {
 
 describe("provisionRichMenus", () => {
   it("changes the version when the LIFF destination changes", () => {
-    const spec = buildRichMenuSpecs("https://app.example")[1];
+    const spec = buildRichMenuSpecs()[1];
     const updated = { ...spec, areas: spec.areas.map((area, index) => index === 0 ? { ...area, action: { type: "uri" as const, uri: "https://liff.line.me/123-app?destination=context" } } : area) };
     expect(richMenuVersionName(updated)).not.toBe(richMenuVersionName(spec));
   });
@@ -42,7 +42,7 @@ describe("provisionRichMenus", () => {
   }
 
   it("reuses existing menus and never creates duplicates on re-run", async () => {
-    const specs = buildRichMenuSpecs("https://app.example");
+    const specs = buildRichMenuSpecs();
     const fetchImpl = vi.fn(async (url: RequestInfo | URL) => {
       const path = String(url).replace("https://api.line.me/v2/bot", "");
       if (path === "/richmenu/list") {
@@ -59,7 +59,7 @@ describe("provisionRichMenus", () => {
   });
 
   it("creates menus once when none exist", async () => {
-    const specs = buildRichMenuSpecs("https://app.example");
+    const specs = buildRichMenuSpecs();
     const created = new Map<string, string>();
     const fetchImpl = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       const path = String(url).replace("https://api.line.me/v2/bot", "");

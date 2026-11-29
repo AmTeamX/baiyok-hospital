@@ -15,13 +15,12 @@ export async function POST() {
   if (!staff) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
 
   const channelAccessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN?.trim();
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (!channelAccessToken || !baseUrl || !process.env.NEXT_PUBLIC_LIFF_ID?.trim()) {
+  if (!channelAccessToken || !process.env.NEXT_PUBLIC_LIFF_ID?.trim()) {
     return NextResponse.json({ ok: false, error: "line_not_configured" }, { status: 503 });
   }
 
   try {
-    const report = await provisionRichMenus(buildRichMenuSpecs(baseUrl), { channelAccessToken });
+    const report = await provisionRichMenus(buildRichMenuSpecs(), { channelAccessToken });
     const imageResults: Array<{ kind: RichMenuKind; uploaded: boolean }> = [];
     for (const menu of report.menus) {
       const root = path.join(process.cwd(), "public", "rich-menu");
