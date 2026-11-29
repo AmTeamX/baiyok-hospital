@@ -1,4 +1,5 @@
 export const RISK_MODEL_STATUS = "awaiting_verified_model" as const;
+export const CM_PER_INCH = 2.54;
 export const THAI_CV_MODEL = {
   lab: "Thai CV Risk Score v2.5 (Ramathibodi, total cholesterol)",
   nonlab: "Thai CV Risk Score v2.5 (Ramathibodi, waist-to-height ratio)"

@@ -2,6 +2,7 @@
 
 import { AlertTriangle, ArrowLeft, CalendarDays, Check, HeartPulse, ShieldCheck } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { CM_PER_INCH } from "@/lib/risk-assessment";
 
 type Step = "intro" | "eligibility" | "unsupported" | "perception" | "health" | "mode" | "review" | "result" | "reflection";
 type FormState = {
@@ -54,7 +55,11 @@ export function RiskAssessmentFlow() {
     event.preventDefault();
     if (!form.mode) return setError("กรุณาเลือกชนิดข้อมูลที่มี");
     if (form.mode === "lab" && (Number(form.totalCholesterol) < 80 || Number(form.totalCholesterol) > 500)) return setError("กรุณาตรวจค่า Total cholesterol (80–500 mg/dL)");
-    if (form.mode === "nonlab" && (Number(form.waist) < 40 || Number(form.waist) > 200 || Number(form.height) < 100 || Number(form.height) > 220)) return setError("กรุณาตรวจรอบเอวและส่วนสูงอีกครั้ง");
+    const waistCm = Number(form.waist) * CM_PER_INCH;
+    const heightCm = Number(form.height);
+    if (form.mode === "nonlab" && !(waistCm >= 40 && waistCm <= 200 && heightCm >= 100 && heightCm <= 220)) {
+      return setError("กรุณาตรวจรอบเอว (นิ้ว) และส่วนสูง (ซม.) อีกครั้ง");
+    }
     go("review");
   }
 
@@ -65,7 +70,7 @@ export function RiskAssessmentFlow() {
       const response = await fetch("/api/patient/me/risk-assessments", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
         age: Number(form.age), cvd: form.cvd, rhythm: form.rhythm, sex: form.sex, smoker: form.smoker === "yes", diabetes: form.diabetes === "yes", sbp: Number(form.sbp), mode: form.mode,
         totalCholesterol: form.mode === "lab" ? Number(form.totalCholesterol) : undefined,
-        waist: form.mode === "nonlab" ? Number(form.waist) : undefined, height: form.mode === "nonlab" ? Number(form.height) : undefined,
+        waist: form.mode === "nonlab" ? Number(form.waist) * CM_PER_INCH : undefined, height: form.mode === "nonlab" ? Number(form.height) : undefined,
         baselinePerception: form.baseline, consent: true
       }) });
       const body = await response.json();
@@ -131,11 +136,11 @@ export function RiskAssessmentFlow() {
       {step === "mode" && <form onSubmit={measurements}>{header("ท่านมีผลตรวจเลือดหรือไม่?", "เลือกข้อมูลที่มีตามวิธีประเมินของ Thai CV Risk")}
         <fieldset className="risk-options"><Choice name="mode" value="nonlab" checked={form.mode === "nonlab"} onChange={() => set("mode", "nonlab")}>ไม่มีผลเลือด ใช้รอบเอวและส่วนสูง</Choice><Choice name="mode" value="lab" checked={form.mode === "lab"} onChange={() => set("mode", "lab")}>มีผล Total cholesterol ล่าสุด</Choice></fieldset>
         {form.mode === "lab" && <label className="risk-field"><span>Total cholesterol</span><input inputMode="decimal" value={form.totalCholesterol} onChange={(e) => set("totalCholesterol", e.target.value)} /><small>mg/dL</small></label>}
-        {form.mode === "nonlab" && <><label className="risk-field"><span>เส้นรอบเอว</span><input inputMode="decimal" value={form.waist} onChange={(e) => set("waist", e.target.value)} /><small>เซนติเมตร</small></label><label className="risk-field"><span>ส่วนสูง</span><input inputMode="decimal" value={form.height} onChange={(e) => set("height", e.target.value)} /><small>เซนติเมตร</small></label></>}
+        {form.mode === "nonlab" && <><label className="risk-field"><span>เส้นรอบเอว (นิ้ว)</span><input inputMode="decimal" value={form.waist} onChange={(e) => set("waist", e.target.value)} /></label><label className="risk-field"><span>ส่วนสูง</span><input inputMode="decimal" value={form.height} onChange={(e) => set("height", e.target.value)} /><small>เซนติเมตร</small></label></>}
         <p className="form-error">{error}</p><button className="button primary wide risk-action">ตรวจทานข้อมูล</button></form>}
 
       {step === "review" && <>{header("ตรวจทานข้อมูลก่อนประเมิน", "ข้อมูลต้องครบและถูกหน่วย จึงจะส่งให้โมดูลที่ผ่านการรับรองได้")}
-        <dl className="risk-summary"><div><dt>อายุ</dt><dd>{form.age} ปี</dd></div><div><dt>เพศ</dt><dd>{form.sex === "female" ? "หญิง" : "ชาย"}</dd></div><div><dt>สูบบุหรี่</dt><dd>{form.smoker === "yes" ? "สูบ" : "ไม่สูบ"}</dd></div><div><dt>เบาหวาน</dt><dd>{form.diabetes === "yes" ? "เป็น" : "ไม่เป็น"}</dd></div><div><dt>ความดันตัวบน</dt><dd>{form.sbp} mmHg</dd></div><div><dt>ข้อมูลเพิ่มเติม</dt><dd>{form.mode === "lab" ? `Total cholesterol ${form.totalCholesterol} mg/dL` : `รอบเอว ${form.waist} ซม. / สูง ${form.height} ซม.`}</dd></div></dl>
+        <dl className="risk-summary"><div><dt>อายุ</dt><dd>{form.age} ปี</dd></div><div><dt>เพศ</dt><dd>{form.sex === "female" ? "หญิง" : "ชาย"}</dd></div><div><dt>สูบบุหรี่</dt><dd>{form.smoker === "yes" ? "สูบ" : "ไม่สูบ"}</dd></div><div><dt>เบาหวาน</dt><dd>{form.diabetes === "yes" ? "เป็น" : "ไม่เป็น"}</dd></div><div><dt>ความดันตัวบน</dt><dd>{form.sbp} mmHg</dd></div><div><dt>ข้อมูลเพิ่มเติม</dt><dd>{form.mode === "lab" ? `Total cholesterol ${form.totalCholesterol} mg/dL` : `รอบเอว ${form.waist} นิ้ว / สูง ${form.height} ซม.`}</dd></div></dl>
         <label className="risk-consent"><input type="checkbox" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} /><span>ยินยอมให้ใช้ข้อมูลนี้เพื่อประเมินความเสี่ยงและติดตามการดูแลตามวัตถุประสงค์ที่แจ้ง</span></label><p className="form-error">{error}</p>
         <button className="button primary wide risk-action" disabled={saving} onClick={submitAssessment}>{saving ? "กำลังบันทึก…" : "ยืนยันและบันทึกข้อมูล"}</button></>}
 
