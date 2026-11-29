@@ -264,7 +264,7 @@ export function PatientDetail({ id }: { id: string }) {
             <>
               {detail.latestRiskAssessment.score === null
                 ? <p>บันทึกแบบประเมินแล้ว · ยังไม่มีคะแนน</p>
-                : <p>ความเสี่ยงใน 10 ปี <strong>{detail.latestRiskAssessment.score.toFixed(1)}%</strong></p>}
+                : <p>ความเสี่ยงใน 10 ปี <strong>{detail.latestRiskAssessment.score.toFixed(2)}%</strong></p>}
               <p>{thaiDateTime(detail.latestRiskAssessment.assessedAt)} · {detail.latestRiskAssessment.mode === "lab" ? "ใช้ผลเลือด" : "ใช้รอบเอวและส่วนสูง"}</p>
               {detail.latestRiskAssessment.modelVersion && <small>{detail.latestRiskAssessment.modelVersion}</small>}
             </>

@@ -17,13 +17,16 @@ const valid = {
 };
 
 describe("calculateThaiCVRisk", () => {
-  it.each([
-    [valid, 18.62461063],
-    [{ ...valid, mode: "lab", totalCholesterol: 200 }, 14.27392551]
-  ])("matches the supplied equation", (input, expected) => {
-    const parsed = validateRiskAssessment(input);
+  it("matches the reported Ramathibodi website result with total cholesterol", () => {
+    const parsed = validateRiskAssessment({ ...valid, mode: "lab", totalCholesterol: 200 });
     expect(parsed.ok).toBe(true);
-    if (parsed.ok) expect(calculateThaiCVRisk(parsed.data)).toBeCloseTo(expected, 7);
+    if (parsed.ok) expect(calculateThaiCVRisk(parsed.data).toFixed(2)).toBe("22.36");
+  });
+
+  it("matches the Ramathibodi v2.5 source equation without a blood test", () => {
+    const parsed = validateRiskAssessment(valid);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(calculateThaiCVRisk(parsed.data)).toBeCloseTo(28.92323156, 7);
   });
 });
 

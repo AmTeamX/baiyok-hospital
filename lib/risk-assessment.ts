@@ -1,7 +1,7 @@
 export const RISK_MODEL_STATUS = "awaiting_verified_model" as const;
 export const THAI_CV_MODEL = {
-  lab: "Thai ASCVD score 2 (HDC)",
-  nonlab: "Thai ASCVD score (HDC)"
+  lab: "Thai CV Risk Score v2.5 (Ramathibodi, total cholesterol)",
+  nonlab: "Thai CV Risk Score v2.5 (Ramathibodi, waist-to-height ratio)"
 } as const;
 
 export function calculateThaiCVRisk(input: RiskAssessmentInput) {
@@ -18,9 +18,9 @@ export function calculateThaiCVRisk(input: RiskAssessmentInput) {
   } else {
     if (!input.waist || !input.height) throw new Error("invalid_body_measurements");
     fullScore = 0.079 * age + 0.128 * male + 0.019350987 * sbp + 0.58454 * dm + 3.512566 * (input.waist / input.height) + 0.459 * smoking;
-    center = 7.720484;
+    center = 7.712325;
   }
-  return (1 - Math.pow(0.978296, Math.exp(fullScore - center))) * 100;
+  return (1 - Math.pow(0.964588, Math.exp(fullScore - center))) * 100;
 }
 
 export type RiskAssessmentInput = {

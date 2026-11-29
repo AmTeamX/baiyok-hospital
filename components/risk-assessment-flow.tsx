@@ -144,7 +144,7 @@ export function RiskAssessmentFlow() {
           <section className="risk-card risk-result-pending"><ShieldCheck /><h2>ยังไม่มีผลคะแนน</h2></section>
         ) : (
           <section className="risk-card risk-card-accent risk-result-pending">
-            <h2>{score.toFixed(1)}%</h2>
+            <h2>{score.toFixed(2)}%</h2>
             <p>ในกลุ่มคน 100 คนที่มีปัจจัยเสี่ยงใกล้เคียงกัน คาดว่าประมาณ {Number(score.toFixed(1))} คนอาจเกิดโรคใน 10 ปี ผลเป็นค่าประมาณและใช้ประกอบการพูดคุยกับทีมรักษา</p>
           </section>
         )}
