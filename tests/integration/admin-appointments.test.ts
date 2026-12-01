@@ -117,7 +117,10 @@ describe("PATCH /api/appointments/[id]", () => {
     const response = await PATCH(request({
       status: "scheduled",
       appointmentAt: "2026-12-01T08:30:00+07:00",
-      clinic: "คลินิกสุขภาพ"
+      clinic: "คลินิกสุขภาพ",
+      appointmentReason: " ตรวจติดตาม ",
+      instructions: " นำยาเดิมมาด้วย ",
+      note: ""
     }), { params });
     expect(response.status).toBe(200);
     expect(updateBuilder.update).toHaveBeenCalledWith({
@@ -125,7 +128,10 @@ describe("PATCH /api/appointments/[id]", () => {
       attended_at: null,
       missed_marked_at: null,
       appointment_at: "2026-12-01T01:30:00.000Z",
-      clinic: "คลินิกสุขภาพ"
+      clinic: "คลินิกสุขภาพ",
+      appointment_reason: "ตรวจติดตาม",
+      instructions: "นำยาเดิมมาด้วย",
+      note: null
     });
   });
 });

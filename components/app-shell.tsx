@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-frame">
       <a className="skip-link" href="#main-content">ข้ามไปเนื้อหาหลัก</a>
       <aside className={`sidebar ${menuOpen ? "is-open" : ""}`} aria-label="เมนูหลัก">
-        <div className="brand"><span className="brand-mark"><HeartPulse size={20} /></span><span><strong>CareBack</strong><small>รพ.สต. สระโคล่</small></span><button className="icon-button sidebar-close" onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู"><X size={19} /></button></div>
+        <div className="brand"><span className="brand-mark"><HeartPulse size={20} /></span><span><strong>smart saklo</strong><small>รพ.สต. สระโคล่</small></span><button className="icon-button sidebar-close" onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู"><X size={19} /></button></div>
         <button className="sidebar-search" onClick={() => { setMenuOpen(false); setSearchOpen(true); }}><Search size={16} /><span>ค้นหาเมนู</span><kbd>⌘K</kbd></button>
         <nav className="side-nav">
           {visibleGroups.map((group) => <section className="nav-group" key={group.label}><p>{group.label}</p>{group.items.map((item) => <Link key={item.href} href={item.href} className={active(item.href) ? "active" : ""} aria-current={active(item.href) ? "page" : undefined}><item.icon size={18} /><span>{item.label}</span></Link>)}</section>)}

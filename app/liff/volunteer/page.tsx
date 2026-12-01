@@ -45,7 +45,7 @@ export default function LiffVolunteerPage() {
     <div className="patient-page">
       <header className="patient-brand">
         <span><Stethoscope /> งานของฉัน</span>
-        <small>{name || "อสม."}</small>
+        <small>smart saklo · {name || "อสม."}</small>
       </header>
 
       {boot === "loading" && <p className="volunteer-hint">กำลังโหลด…</p>}

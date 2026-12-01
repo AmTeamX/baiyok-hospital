@@ -12,7 +12,7 @@ export default function LiffProblemPage() {
 
   return (
     <div className="patient-page">
-      <header className="patient-brand"><span><HeartPulse /> รพ.สต. สระโคล่</span><small>แจ้งปัญหาการมาตรวจ</small></header>
+      <header className="patient-brand"><span><HeartPulse /> smart saklo</span><small>แจ้งปัญหาการมาตรวจ</small></header>
       <PatientRequestForm type="problem" requestTypeLabel={requestType === "reschedule" ? "ขอเลื่อนนัด" : undefined} />
     </div>
   );

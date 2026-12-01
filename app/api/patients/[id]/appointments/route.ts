@@ -18,11 +18,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     appointmentDate?: unknown;
     appointmentTime?: unknown;
     clinic?: unknown;
+    appointmentReason?: unknown;
+    instructions?: unknown;
+    note?: unknown;
     status?: unknown;
   };
   const appointmentDate = typeof body.appointmentDate === "string" ? body.appointmentDate.trim() : "";
   const appointmentTime = (typeof body.appointmentTime === "string" ? body.appointmentTime.trim() : "") || "08:00";
   const clinic = typeof body.clinic === "string" ? body.clinic.trim() : "";
+  const appointmentReason = typeof body.appointmentReason === "string" ? body.appointmentReason.trim() || null : null;
+  const instructions = typeof body.instructions === "string" ? body.instructions.trim() || null : null;
+  const note = typeof body.note === "string" ? body.note.trim() || null : null;
 
   if (!clinic || !/^\d{4}-\d{2}-\d{2}$/.test(appointmentDate)) {
     return NextResponse.json({ ok: false, error: "กรุณากรอกคลินิกและวันที่นัดให้ถูกต้อง" }, { status: 422 });
@@ -55,6 +61,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       patient_id: id,
       appointment_at: appointmentAt,
       clinic,
+      appointment_reason: appointmentReason,
+      instructions,
+      note,
       status,
       missed_marked_at: status === "missed" ? new Date().toISOString() : null,
       source_system: "manual"

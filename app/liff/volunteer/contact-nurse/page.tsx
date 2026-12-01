@@ -59,7 +59,7 @@ export default function LiffVolunteerContactNursePage() {
     <div className="patient-page">
       <header className="patient-brand">
         <span><HeartPulse /> ติดต่อพยาบาล</span>
-        <small><a href="/liff/volunteer">งานของฉัน</a></small>
+        <small>smart saklo · <a href="/liff/volunteer">งานของฉัน</a></small>
       </header>
 
       <main className="patient-content volunteer-detail">

@@ -153,7 +153,7 @@ export function RiskAssessmentFlow() {
   const header = (title: string, subtitle: string) => <><p className="risk-step">{stepNumber[step] ? `ขั้นที่ ${stepNumber[step]} จาก 8` : "ข้อมูลสำหรับการประเมิน"}</p><h1>{title}</h1><p className="risk-lead">{subtitle}</p></>;
 
   return <div className="patient-page risk-page">
-    <header className="patient-brand"><span><HeartPulse /> รพ.สต. สระโคล่</span><small>ประเมินความเสี่ยงหัวใจ</small></header>
+    <header className="patient-brand"><span><HeartPulse /> smart saklo</span><small>ประเมินความเสี่ยงหัวใจ</small></header>
     <main className="risk-shell">
       {step === "intro" && <>{header("รู้ความเสี่ยงหัวใจของเรา", "ประเมินโอกาสเกิดโรคหัวใจและหลอดเลือดใน 10 ปีข้างหน้า")}
         <section className="risk-card risk-card-accent"><h2>เหตุใดจึงควรประเมิน?</h2><p>แม้ไม่มีอาการผิดปกติ ผู้ป่วยความดันโลหิตสูงยังควรดูแลและมาตรวจอย่างต่อเนื่อง</p></section>

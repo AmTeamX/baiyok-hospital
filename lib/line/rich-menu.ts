@@ -57,16 +57,26 @@ function liffUrl(destination: string) {
 }
 
 export function buildRichMenuSpecs(): RichMenuSpec[] {
-  const bounds = { x: 0, y: 0, width: 2500, height: 1686 };
-  const destinations: Record<RichMenuKind, string> = {
-    default: "link", patient: "appointments", volunteer: "volunteer", multi: "context"
+  const layouts: Record<RichMenuKind, { columns: number; destinations: string[] }> = {
+    default: { columns: 1, destinations: ["link"] },
+    patient: { columns: 2, destinations: ["appointments", "risk-assessment"] },
+    volunteer: { columns: 2, destinations: ["volunteer", "volunteer/history"] },
+    multi: { columns: 1, destinations: ["context"] }
   };
-  return (Object.keys(destinations) as RichMenuKind[]).map((kind) => ({
-    kind,
-    name: `srkolo-${kind}`,
-    chatBarText: "เปิดเว็บ",
-    areas: [{ bounds, action: { type: "uri", uri: liffUrl(destinations[kind]) } }]
-  }));
+  return (Object.keys(layouts) as RichMenuKind[]).map((kind) => {
+    const { columns, destinations } = layouts[kind];
+    const width = 2500 / columns;
+    const height = 1686 / (destinations.length / columns);
+    return {
+      kind,
+      name: `smart-saklo-${kind}`,
+      chatBarText: kind === "default" ? "เริ่มต้นใช้งาน" : "smart saklo",
+      areas: destinations.map((destination, index) => ({
+        bounds: { x: (index % columns) * width, y: Math.floor(index / columns) * height, width, height },
+        action: { type: "uri", uri: liffUrl(destination) }
+      }))
+    };
+  });
 }
 
 function authorized(token: string) {
@@ -162,12 +172,17 @@ export async function setDefaultRichMenu(richMenuId: string, deps: RichMenuDeps)
 export async function uploadRichMenuImage(richMenuId: string, image: Uint8Array, deps: RichMenuDeps): Promise<boolean> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   // LINE serves binary rich-menu content from api-data.line.me, not api.line.me.
-  const response = await fetchImpl(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
+  const url = `https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`;
+  const response = await fetchImpl(url, {
     method: "POST",
     headers: { authorization: `Bearer ${deps.channelAccessToken}`, "content-type": deps.contentType ?? "image/png" },
     body: image as BodyInit
   });
-  return response.ok;
+  if (response.ok) return true;
+  if (response.status !== 400) return false;
+  // LINE refuses to overwrite an image. A previous run may have uploaded it.
+  const existing = await fetchImpl(url, { headers: { authorization: `Bearer ${deps.channelAccessToken}` } });
+  return existing.ok && Buffer.from(await existing.arrayBuffer()).equals(Buffer.from(image));
 }
 
 export async function unlinkRichMenuFromUser(userId: string, deps: RichMenuDeps): Promise<boolean> {

@@ -106,7 +106,7 @@ export function buildPatientStatusFlex(options: {
       backgroundColor: accent,
       paddingAll: "16px",
       contents: [
-        { type: "text", text: "รพ.สต. สระโคล่", weight: "bold", color: "#FFFFFF", size: "sm" },
+        { type: "text", text: "smart saklo", weight: "bold", color: "#FFFFFF", size: "sm" },
         { type: "text", text: title, weight: "bold", color: "#FFFFFF", size: "xl", margin: "sm", wrap: true }
       ]
     },
@@ -206,7 +206,7 @@ export function buildAccountLinkedFlex(role: "patient" | "volunteer", appUrl?: s
       backgroundColor: "#1677A5",
       paddingAll: "16px",
       contents: [
-        { type: "text", text: "รพ.สต. สระโคล่", weight: "bold", color: "#FFFFFF", size: "sm" },
+        { type: "text", text: "smart saklo", weight: "bold", color: "#FFFFFF", size: "sm" },
         { type: "text", text: "เชื่อมบัญชีสำเร็จ", weight: "bold", color: "#FFFFFF", size: "xl", margin: "sm", wrap: true }
       ]
     },
@@ -257,7 +257,7 @@ export function buildTomorrowAppointmentFlex(appointment: { appointmentAt: strin
       paddingAll: "16px",
       contents: [
         { type: "text", text: "แจ้งเตือนวันนัด", weight: "bold", color: "#FFFFFF", size: "xl" },
-        { type: "text", text: "รพ.สต. สระโคล่", color: "#FFFFFF", size: "sm", margin: "sm" }
+        { type: "text", text: "smart saklo", color: "#FFFFFF", size: "sm", margin: "sm" }
       ]
     },
     body: {

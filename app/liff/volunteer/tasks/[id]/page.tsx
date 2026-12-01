@@ -89,7 +89,7 @@ export default function VolunteerTaskDetailPage() {
     <div className="patient-page">
       <header className="patient-brand">
         <span><Stethoscope /> บันทึกผลติดตาม</span>
-        <small><a href="/liff/volunteer">งานของฉัน</a></small>
+        <small>smart saklo · <a href="/liff/volunteer">งานของฉัน</a></small>
       </header>
 
       <main className="patient-content volunteer-detail">

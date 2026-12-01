@@ -4,6 +4,7 @@ type Liff = {
   isInClient: () => boolean;
   login: () => void;
   getIDToken: () => string | null;
+  scanCodeV2?: () => Promise<{ value?: string }>;
 };
 
 declare global {
@@ -13,6 +14,12 @@ declare global {
 }
 
 let liffPromise: Promise<Liff> | null = null;
+
+export async function scanLiffCode() {
+  const liff = await loadLiffSdk();
+  if (!liff.scanCodeV2) throw new Error("LINE รุ่นนี้ไม่รองรับการสแกน QR");
+  return (await liff.scanCodeV2()).value ?? "";
+}
 export type LiffAccountContext = { linkId: string; role: "patient" | "volunteer" };
 let sessionPromise: Promise<LiffAccountContext[]> | null = null;
 

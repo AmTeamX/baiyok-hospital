@@ -9,6 +9,9 @@ type Appointment = {
   id: string;
   appointmentAt: string;
   clinic: string;
+  appointmentReason: string | null;
+  instructions: string | null;
+  note: string | null;
   status: string;
   attendedAt: string | null;
   missedMarkedAt: string | null;
@@ -60,6 +63,9 @@ export default function AppointmentsPage() {
   const [selected, setSelected] = useState<Appointment | null>(null);
   const [appointmentAt, setAppointmentAt] = useState("");
   const [clinic, setClinic] = useState("");
+  const [appointmentReason, setAppointmentReason] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState("scheduled");
@@ -90,6 +96,9 @@ export default function AppointmentsPage() {
     setSelected(appointment);
     setAppointmentAt(toDateTimeLocal(appointment.appointmentAt));
     setClinic(appointment.clinic);
+    setAppointmentReason(appointment.appointmentReason ?? "");
+    setInstructions(appointment.instructions ?? "");
+    setNote(appointment.note ?? "");
     setSelectedStatus(appointment.status);
     setFormError(null);
   }
@@ -104,7 +113,7 @@ export default function AppointmentsPage() {
       const response = await fetch(`/api/appointments/${selected.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ appointmentAt: date.toISOString(), clinic, status: selectedStatus })
+        body: JSON.stringify({ appointmentAt: date.toISOString(), clinic, appointmentReason, instructions, note, status: selectedStatus })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "บันทึกนัดไม่สำเร็จ");
@@ -202,6 +211,9 @@ export default function AppointmentsPage() {
           {formError && <div className="state-banner error" role="alert"><span>{formError}</span></div>}
           <label className="field"><span>วันและเวลานัดใหม่</span><input type="datetime-local" value={appointmentAt} onChange={(event) => setAppointmentAt(event.target.value)} required autoFocus /></label>
           <label className="field"><span>คลินิก</span><input value={clinic} onChange={(event) => setClinic(event.target.value)} required /></label>
+          <label className="field"><span>เหตุที่นัด</span><input value={appointmentReason} onChange={(event) => setAppointmentReason(event.target.value)} placeholder="เช่น พบแพทย์ / รับยา / เจาะเลือดปลายนิ้ว" /></label>
+          <label className="field"><span>การปฏิบัติตัว</span><textarea value={instructions} onChange={(event) => setInstructions(event.target.value)} rows={3} placeholder="คำแนะนำก่อนมาตามนัด" /></label>
+          <label className="field"><span>หมายเหตุ</span><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" /></label>
           <label className="field">
             <span>สถานะนัด</span>
             <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)}>

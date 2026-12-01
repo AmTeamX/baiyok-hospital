@@ -8,7 +8,8 @@ import "./theme.css";
 import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {
-  title: "รพ.สต. สระโคล่ | ระบบติดตามผู้ป่วยขาดนัด",
+  title: "smart saklo | ระบบติดตามผู้ป่วยขาดนัด",
+  applicationName: "smart saklo",
   description: "ระบบพยาบาล รพ.สต. สระโคล่ สำหรับติดตามผู้ป่วยความดันโลหิตสูงที่ขาดนัด"
 };
 

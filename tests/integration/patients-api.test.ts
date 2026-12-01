@@ -107,9 +107,22 @@ describe("POST /api/patients/[id]/appointments", () => {
       () => ({ data: { id: "a1" }, error: null })
     ]).from);
 
-    const response = await addAppointment(jsonRequest("http://localhost/api/patients/x/appointments", { appointmentDate: "2026-12-01", appointmentTime: "08:30", clinic: "คลินิกความดัน" }), { params: Promise.resolve({ id: patientId }) });
+    const response = await addAppointment(jsonRequest("http://localhost/api/patients/x/appointments", {
+      appointmentDate: "2026-12-01",
+      appointmentTime: "08:30",
+      clinic: "คลินิกความดัน",
+      appointmentReason: " พบแพทย์ / รับยา ",
+      instructions: " งดน้ำและอาหาร 8 ชั่วโมง ",
+      note: " นำสมุดประจำตัวมาด้วย "
+    }), { params: Promise.resolve({ id: patientId }) });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ ok: true, appointmentId: "a1" });
+    const appointmentBuilder = mocks.supabase.from.mock.results[1]?.value as { insert: ReturnType<typeof vi.fn> };
+    expect(appointmentBuilder.insert).toHaveBeenCalledWith(expect.objectContaining({
+      appointment_reason: "พบแพทย์ / รับยา",
+      instructions: "งดน้ำและอาหาร 8 ชั่วโมง",
+      note: "นำสมุดประจำตัวมาด้วย"
+    }));
   });
 
   it("automatically marks a past appointment as missed", async () => {

@@ -68,7 +68,7 @@ export default function LiffEducationPage() {
 
   return (
     <div className="patient-page">
-      <header className="patient-brand"><span><HeartPulse /> รพ.สต. สระโคล่</span><small>ความรู้เรื่องความดัน</small></header>
+      <header className="patient-brand"><span><HeartPulse /> smart saklo</span><small>ความรู้เรื่องความดัน</small></header>
       <main className="patient-content volunteer-detail">
         {phase === "loading" && <p className="volunteer-hint">กำลังโหลด…</p>}
 

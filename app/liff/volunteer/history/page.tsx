@@ -8,7 +8,7 @@ export default function LiffVolunteerHistoryPage() {
     <div className="patient-page">
       <header className="patient-brand">
         <span><Stethoscope /> ประวัติงาน</span>
-        <small><a href="/liff/volunteer">งานของฉัน</a></small>
+        <small>smart saklo · <a href="/liff/volunteer">งานของฉัน</a></small>
       </header>
       <VolunteerTaskList filter="done" />
     </div>

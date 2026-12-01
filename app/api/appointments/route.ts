@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 
   let appointmentQuery = supabase
     .from("appointments")
-    .select("id, patient_id, appointment_at, clinic, status, attended_at, missed_marked_at")
+    .select("id, patient_id, appointment_at, clinic, appointment_reason, instructions, note, status, attended_at, missed_marked_at")
     .in("patient_id", patientIds)
     .order("appointment_at", { ascending: false })
     .limit(500);
@@ -48,6 +48,9 @@ export async function GET(request: Request) {
         id: appointment.id,
         appointmentAt: appointment.appointment_at,
         clinic: appointment.clinic,
+        appointmentReason: appointment.appointment_reason,
+        instructions: appointment.instructions,
+        note: appointment.note,
         status: appointment.status,
         attendedAt: appointment.attended_at,
         missedMarkedAt: appointment.missed_marked_at,

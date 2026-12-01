@@ -19,15 +19,19 @@ describe("selectRichMenuKind", () => {
 });
 
 describe("buildRichMenuSpecs", () => {
-  it("builds one full-size Open Web button per role", () => {
-    const specs = buildRichMenuSpecs();
-    expect(specs.map((spec) => spec.name)).toEqual(["srkolo-default", "srkolo-patient", "srkolo-volunteer", "srkolo-multi"]);
-    for (const spec of specs) {
-      expect(spec.chatBarText).toBe("เปิดเว็บ");
-      expect(spec.areas).toHaveLength(1);
-      expect(spec.areas[0].bounds).toEqual({ x: 0, y: 0, width: 2500, height: 1686 });
-      for (const area of spec.areas) expect(area.action).toMatchObject({ type: "uri", uri: expect.stringMatching(/^https:\/\/liff.line.me\/123-app\?/) });
-    }
+  it("matches the destinations and touch areas of the four menu images", () => {
+    const [start, patient, volunteer, multi] = buildRichMenuSpecs();
+    const area = (destination: string, x: number, y: number, width: number, height: number) => ({
+      bounds: { x, y, width, height },
+      action: { type: "uri", uri: `https://liff.line.me/123-app?${new URLSearchParams({ destination })}` }
+    });
+    expect(start.areas).toEqual([area("link", 0, 0, 2500, 1686)]);
+    expect(patient.areas).toEqual([area("appointments", 0, 0, 1250, 1686), area("risk-assessment", 1250, 0, 1250, 1686)]);
+    expect(volunteer.areas).toEqual([
+      area("volunteer", 0, 0, 1250, 1686),
+      area("volunteer/history", 1250, 0, 1250, 1686)
+    ]);
+    expect(multi.areas).toEqual([area("context", 0, 0, 2500, 1686)]);
   });
 });
 

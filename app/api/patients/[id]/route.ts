@@ -27,7 +27,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const { data: appointments } = await supabase
     .from("appointments")
-    .select("id, appointment_at, clinic, status, attended_at, missed_marked_at")
+    .select("id, appointment_at, clinic, appointment_reason, instructions, note, status, attended_at, missed_marked_at")
     .eq("patient_id", id)
     .order("appointment_at", { ascending: false });
 
@@ -54,6 +54,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       id: appointment.id,
       appointmentAt: appointment.appointment_at,
       clinic: appointment.clinic,
+      appointmentReason: appointment.appointment_reason,
+      instructions: appointment.instructions,
+      note: appointment.note,
       status: appointment.status,
       attendedAt: appointment.attended_at,
       missedMarkedAt: appointment.missed_marked_at,

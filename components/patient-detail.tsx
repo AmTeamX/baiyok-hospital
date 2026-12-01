@@ -11,6 +11,9 @@ type Appointment = {
   id: string;
   appointmentAt: string;
   clinic: string;
+  appointmentReason: string | null;
+  instructions: string | null;
+  note: string | null;
   status: string;
   attendedAt: string | null;
   missedMarkedAt: string | null;
@@ -65,6 +68,9 @@ export function PatientDetail({ id }: { id: string }) {
   const [apptDate, setApptDate] = useState("");
   const [apptTime, setApptTime] = useState("08:00");
   const [apptClinic, setApptClinic] = useState("คลินิกความดัน");
+  const [apptReason, setApptReason] = useState("");
+  const [apptInstructions, setApptInstructions] = useState("");
+  const [apptNote, setApptNote] = useState("");
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -173,11 +179,21 @@ export function PatientDetail({ id }: { id: string }) {
       const response = await fetch(`/api/patients/${id}/appointments`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ appointmentDate: apptDate, appointmentTime: apptTime, clinic: apptClinic })
+        body: JSON.stringify({
+          appointmentDate: apptDate,
+          appointmentTime: apptTime,
+          clinic: apptClinic,
+          appointmentReason: apptReason,
+          instructions: apptInstructions,
+          note: apptNote
+        })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "เพิ่มนัดไม่สำเร็จ");
       setShowAdd(false);
+      setApptReason("");
+      setApptInstructions("");
+      setApptNote("");
       await load();
     } catch (addError) {
       setFormError(addError instanceof Error ? addError.message : "เพิ่มนัดไม่สำเร็จ");
@@ -311,6 +327,9 @@ export function PatientDetail({ id }: { id: string }) {
             <label className="field"><span>เวลานัด</span><input type="time" value={apptTime} onChange={(event) => setApptTime(event.target.value)} required /></label>
           </div>
           <label className="field"><span>คลินิก</span><input value={apptClinic} onChange={(event) => setApptClinic(event.target.value)} required /></label>
+          <label className="field"><span>เหตุที่นัด</span><input value={apptReason} onChange={(event) => setApptReason(event.target.value)} placeholder="เช่น พบแพทย์ / รับยา / เจาะเลือดปลายนิ้ว" /></label>
+          <label className="field"><span>การปฏิบัติตัว</span><textarea value={apptInstructions} onChange={(event) => setApptInstructions(event.target.value)} rows={3} placeholder="คำแนะนำก่อนมาตามนัด" /></label>
+          <label className="field"><span>หมายเหตุ</span><textarea value={apptNote} onChange={(event) => setApptNote(event.target.value)} rows={3} placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" /></label>
           <div className="modal-callout"><CircleAlert size={18} /><p>ถ้านัดอยู่ก่อนเวลาปัจจุบัน ระบบจะบันทึกเป็นขาดนัดและสร้างรายการติดตามทันที</p></div>
           <div className="modal-actions"><button type="button" className="button secondary" onClick={() => setShowAdd(false)} disabled={adding}>ยกเลิก</button><button className="button primary" disabled={adding}>{adding ? <><LoaderCircle className="spin" size={16} />กำลังเพิ่ม</> : "เพิ่มนัด"}</button></div>
         </form>

@@ -17,9 +17,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const body = await request.json().catch(() => ({})) as {
     appointmentAt?: unknown;
     clinic?: unknown;
+    appointmentReason?: unknown;
+    instructions?: unknown;
+    note?: unknown;
     status?: unknown;
   };
   const clinic = typeof body.clinic === "string" ? body.clinic.trim() : "";
+  const appointmentReason = typeof body.appointmentReason === "string" ? body.appointmentReason.trim() || null : null;
+  const instructions = typeof body.instructions === "string" ? body.instructions.trim() || null : null;
+  const note = typeof body.note === "string" ? body.note.trim() || null : null;
   const requestedStatus = typeof body.status === "string" ? body.status : "scheduled";
   if (!["scheduled", "attended", "missed", "cancelled"].includes(requestedStatus)) {
     return NextResponse.json({ ok: false, error: "invalid_status" }, { status: 422 });
@@ -65,6 +71,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     update.appointment_at = appointmentAt;
     update.clinic = clinic;
   }
+  if (Object.hasOwn(body, "appointmentReason")) update.appointment_reason = appointmentReason;
+  if (Object.hasOwn(body, "instructions")) update.instructions = instructions;
+  if (Object.hasOwn(body, "note")) update.note = note;
 
   const { error } = await supabase
     .from("appointments")
@@ -110,5 +119,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     // The notification remains pending in the outbox and will be retried by the cron job.
   }
 
-  return NextResponse.json({ ok: true, mode: "database", appointmentId: id, status, appointmentAt, clinic });
+  return NextResponse.json({ ok: true, mode: "database", appointmentId: id, status, appointmentAt, clinic, appointmentReason, instructions, note });
 }

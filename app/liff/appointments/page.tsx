@@ -59,7 +59,7 @@ export default function LiffAppointmentsPage() {
 
   return (
     <div className="patient-page appointment-page">
-      <header className="patient-brand"><span><HeartPulse /> รพ.สต. สระโคล่</span><small>วันนัดของฉัน</small></header>
+      <header className="patient-brand"><span><HeartPulse /> smart saklo</span><small>วันนัดของฉัน</small></header>
       <main className="patient-content">
         {phase === "loading" && <p className="volunteer-hint">กำลังโหลด…</p>}
 

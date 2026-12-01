@@ -17,15 +17,18 @@ export type Database = {
       appointments: {
         Row: {
           appointment_at: string
+          appointment_reason: string | null
           attendance_source: string | null
           attended_at: string | null
           clinic: string
           created_at: string
           external_reference: string | null
           id: string
+          instructions: string | null
           import_batch: string | null
           import_batch_id: string | null
           missed_marked_at: string | null
+          note: string | null
           patient_id: string
           source_system: string
           status: Database["public"]["Enums"]["appointment_status"]
@@ -34,15 +37,18 @@ export type Database = {
         }
         Insert: {
           appointment_at: string
+          appointment_reason?: string | null
           attendance_source?: string | null
           attended_at?: string | null
           clinic: string
           created_at?: string
           external_reference?: string | null
           id?: string
+          instructions?: string | null
           import_batch?: string | null
           import_batch_id?: string | null
           missed_marked_at?: string | null
+          note?: string | null
           patient_id: string
           source_system?: string
           status?: Database["public"]["Enums"]["appointment_status"]
@@ -51,15 +57,18 @@ export type Database = {
         }
         Update: {
           appointment_at?: string
+          appointment_reason?: string | null
           attendance_source?: string | null
           attended_at?: string | null
           clinic?: string
           created_at?: string
           external_reference?: string | null
           id?: string
+          instructions?: string | null
           import_batch?: string | null
           import_batch_id?: string | null
           missed_marked_at?: string | null
+          note?: string | null
           patient_id?: string
           source_system?: string
           status?: Database["public"]["Enums"]["appointment_status"]

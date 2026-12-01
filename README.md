@@ -1,4 +1,4 @@
-# รพ.สต. สระโคล่ — ระบบติดตามผู้ป่วยขาดนัด
+# smart saklo — ระบบติดตามผู้ป่วยขาดนัด รพ.สต. สระโคล่
 
 MVP สำหรับพยาบาลและ อสม. เพื่อติดตามผู้ป่วยความดันโลหิตสูงที่ขาดนัด ตั้งแต่นำเข้ารายการนัด ประเมินสาเหตุ บันทึกกิจกรรมพยาบาล มอบหมาย อสม. นัดใหม่ จนถึงยืนยันว่ากลับมารับบริการจริง
 
@@ -30,7 +30,7 @@ npm run dev
 1. สร้าง Messaging API channel และ LIFF app โดยตั้ง Endpoint URL เป็น `https://<โดเมนแอป>/liff/link` ตัวกลางนี้เรียก `liff.init()` ก่อนอ่านพารามิเตอร์และเปิดหน้าปลายทางจาก `destination` ที่อนุญาตเท่านั้น
 2. ตั้ง webhook เป็น `https://<โดเมน>/api/line/webhook`
 3. เติม `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `NEXT_PUBLIC_LIFF_ID`, `NEXT_PUBLIC_LINE_OA_BASIC_ID` และสุ่ม `CHECKIN_SIGNING_SECRET` สำหรับลงลายเซ็น QR
-4. เปิด webhook redelivery และตั้ง Rich Menu ให้ลิงก์ไปหน้าวันนัด สื่อสุขภาพ แจ้งปัญหา และขอคำปรึกษา
+4. เปิด webhook redelivery และเปิด **Scan QR** ในการตั้งค่า LIFF เพื่อให้ปุ่ม “เริ่มต้นใช้งาน” เปิดตัวสแกน QR เชื่อมบัญชีได้
 
 ภาพ Rich Menu และรูปโปรไฟล์อยู่ใน `public/rich-menu/` หลัง deploy กด **อัปเดตเมนู LINE** ในหน้าทีม หรือใช้ endpoint เจ้าหน้าที่ `POST /api/admin/line/rich-menus` เพื่อสร้าง/อัปโหลดและสลับเมนูให้บัญชีเดิมตามบทบาท ลิงก์ทุกปุ่มใช้ `https://liff.line.me/<LIFF ID>?destination=...` ระบบใช้ชื่อเวอร์ชันตามเนื้อหาเมนูจึงใช้เมนูเดิมซ้ำเฉพาะเมื่อ actions ตรงกัน และค้นหา ID ของเวอร์ชันปัจจุบันให้อัตโนมัติ (`LINE_RICH_MENU_*_ID` ยังใช้เป็น fallback ได้) หลังผูกบัญชี API ส่ง `richMenuStatus` เพื่อบอกว่าสลับเมนูสำเร็จหรือยัง
 

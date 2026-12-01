@@ -1,7 +1,11 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ restore: vi.fn() }));
-vi.mock("@/lib/liff-client", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/liff-client")>(), restoreLiffSession: mocks.restore }));
+const mocks = vi.hoisted(() => ({ restore: vi.fn(), scan: vi.fn() }));
+vi.mock("@/lib/liff-client", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/liff-client")>(),
+  restoreLiffSession: mocks.restore,
+  scanLiffCode: mocks.scan
+}));
 import LiffLinkPage from "@/app/liff/link/page";
 import { LiffSessionError } from "@/lib/liff-client";
 beforeEach(() => { vi.clearAllMocks(); window.history.replaceState({}, "", "/liff/link"); });
@@ -33,6 +37,22 @@ describe("linking screen", () => {
     mocks.restore.mockRejectedValue(new LiffSessionError("account_not_linked"));
     render(<LiffLinkPage />);
     expect(await screen.findByRole("textbox", { name: "รหัสเชื่อมบัญชี" })).toBeTruthy();
+  });
+  it("opens the scanner from the start menu and presents consent for the scanned invite", async () => {
+    window.history.replaceState({}, "", "/liff/link?destination=link");
+    mocks.restore.mockRejectedValue(new LiffSessionError("account_not_linked"));
+    mocks.scan.mockResolvedValue(`${window.location.origin}/liff/link?code=3K7PQW`);
+    render(<LiffLinkPage />);
+    expect(await screen.findByRole("button", { name: "ยินยอมและผูกบัญชี" })).toBeTruthy();
+    expect(mocks.scan).toHaveBeenCalledTimes(1);
+  });
+  it("keeps manual entry available when scanning fails", async () => {
+    window.history.replaceState({}, "", "/liff/link?destination=link");
+    mocks.restore.mockRejectedValue(new LiffSessionError("account_not_linked"));
+    mocks.scan.mockRejectedValue(new Error("camera unavailable"));
+    render(<LiffLinkPage />);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "รหัสเชื่อมบัญชี" })).toBeTruthy();
   });
   it("does not offer linking when authentication is unavailable", async () => {
     mocks.restore.mockRejectedValue(new LiffSessionError("session_not_configured"));

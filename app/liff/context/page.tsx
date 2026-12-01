@@ -62,7 +62,7 @@ export default function LiffContextPage() {
 
   return (
     <div className="patient-page">
-      <header className="patient-brand"><span><HeartPulse /> รพ.สต. สระโคล่</span><small>เลือกโหมดการใช้งาน</small></header>
+      <header className="patient-brand"><span><HeartPulse /> smart saklo</span><small>เลือกโหมดการใช้งาน</small></header>
       <main className="patient-content">
         {phase === "loading" && <p>กำลังโหลด…</p>}
         {phase === "error" && (
