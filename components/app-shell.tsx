@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, CalendarCheck, CalendarDays, ChevronRight, CircleHelp, ClipboardList, HeartPulse, House, Inbox, LogOut, Menu, Search, UserCog, Users, X } from "lucide-react";
+import { Bell, CalendarCheck, CalendarDays, ChevronRight, ClipboardList, HeartPulse, House, Inbox, LogOut, Menu, Search, UserCog, Users, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
@@ -19,8 +19,7 @@ const navigation: NavigationGroup[] = [
     { href: "/queue", label: "เช็กอินนัดวันนี้", description: "รายชื่อผู้มีนัดและสถานะการมารับบริการ", icon: CalendarCheck, roles: ["admin", "nurse"] }
   ] },
   { label: "การสื่อสาร", items: [
-    { href: "/notifications", label: "การส่งข้อความ", description: "สถานะ LINE และส่งซ้ำ", icon: Bell, roles: ["admin", "nurse"] },
-    { href: "/education", label: "สื่อสุขภาพ", description: "เนื้อหาสำหรับผู้ป่วย", icon: HeartPulse, roles: ["admin", "nurse"] }
+    { href: "/notifications", label: "การส่งข้อความ", description: "สถานะ LINE และส่งซ้ำ", icon: Bell, roles: ["admin", "nurse"] }
   ] },
   { label: "ระบบ", items: [
     { href: "/imports", label: "ประวัตินำเข้า", description: "ตรวจสอบชุดข้อมูลย้อนหลัง", icon: CalendarDays, roles: ["admin", "nurse"] },
@@ -113,7 +112,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {breadcrumbs.length === 0 ? <strong aria-current="page">{currentLabel}</strong> : <><Link href="/">ศูนย์งาน</Link>{breadcrumbs.map((segment, index) => { const href = `/${breadcrumbs.slice(0, index + 1).join("/")}`; const isLast = index === breadcrumbs.length - 1; return <span key={href}><ChevronRight size={14} aria-hidden="true" />{isLast ? <strong aria-current="page">{routeNames[segment] ?? "รายละเอียด"}</strong> : <Link href={href}>{routeNames[segment] ?? "รายละเอียด"}</Link>}</span>; })}</>}
           </nav>
           <button className="search-pill" onClick={() => setSearchOpen(true)} aria-label="ค้นหาเมนูและทางลัด (Command K)"><Search size={17} /><span>ค้นหาเมนูและทางลัด</span><kbd>⌘ K</kbd></button>
-          <Link className="icon-button help-button" href="/education" aria-label="สื่อสุขภาพ" title="สื่อสุขภาพ"><CircleHelp size={19} /></Link>
         </header>
         <main id="main-content" tabIndex={-1}>{children}</main>
       </div>
