@@ -12,23 +12,15 @@ function todayBounds() {
 async function markArrived(id: string): Promise<string> {
   "use server";
   const staff = await requireClinicalStaff();
-  if (staff?.role !== "admin" || !staff.serviceUnitId || !hasSupabaseAdmin()) return "บัญชีนี้ไม่มีสิทธิ์บันทึกการมารับบริการ";
+  if (staff?.role !== "admin" || !staff.userId || !staff.serviceUnitId || !hasSupabaseAdmin()) return "บัญชีนี้ไม่มีสิทธิ์บันทึกการมารับบริการ";
 
-  const db = createAdminClient();
-  const [start, end] = todayBounds();
-  const { data: appointment, error: readError } = await db.from("appointments")
-    .select("patient_id, patients!inner(service_unit_id)").eq("id", id)
-    .eq("patients.service_unit_id", staff.serviceUnitId).maybeSingle();
-  if (readError || !appointment) return "ไม่สามารถตรวจสอบนัดนี้ได้";
-
-  const { data, error } = await db.from("appointments")
-    .update({ status: "attended", attended_at: new Date().toISOString(), attendance_source: "manual", missed_marked_at: null })
-    .eq("id", id).eq("patient_id", appointment.patient_id)
-    .gte("appointment_at", start).lt("appointment_at", end)
-    .is("superseded_by_appointment_id", null).in("status", ["scheduled", "rescheduled", "missed"])
-    .select("id").maybeSingle();
+  const { data, error } = await createAdminClient().rpc("mark_today_appointment_arrived", {
+    p_appointment_id: id,
+    p_actor_id: staff.userId
+  });
   if (error) return "บันทึกการมารับบริการไม่สำเร็จ กรุณาลองใหม่";
   revalidatePath("/queue");
+  if (data) revalidatePath("/");
   return data ? "" : "สถานะนัดเปลี่ยนแล้ว กรุณาตรวจสอบรายการอีกครั้ง";
 }
 

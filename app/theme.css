@@ -261,7 +261,7 @@ input:disabled:hover, select:disabled:hover, textarea:disabled:hover { border-co
   .staff-tabbar { display: none; }
   #main-content { padding-block-end: 0; }
   .topbar { padding-inline: var(--space-xl); }
-  .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .stat-card { border-block-start: 0; }
   .stat-card + .stat-card { border-inline-start: var(--rule-thin) solid var(--color-rule); }
 }

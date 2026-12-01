@@ -1,6 +1,6 @@
 export type MissedPatient = {
   id: string; hn: string; name: string; age: number; village: string; appointment: string;
-  daysLate: number; reason: string; assignee: string; status: "รอติดตาม" | "กำลังติดตาม" | "นัดใหม่แล้ว" | "กลับมารับบริการ";
+  daysLate: number; reason: string; assignee: string; status: "รอติดตาม" | "กำลังติดตาม" | "นัดใหม่แล้ว" | "กลับมารับบริการ" | "ปิดเคสแล้ว";
 };
 
 export const missedPatients: MissedPatient[] = [
@@ -14,5 +14,6 @@ export const dashboardStats = [
   { label: "ผู้ขาดนัด", value: "15", helper: "ต้องติดตาม", tone: "danger" },
   { label: "ติดตามแล้ว", value: "9", helper: "60% ของทั้งหมด", tone: "accent" },
   { label: "นัดใหม่แล้ว", value: "6", helper: "รอยืนยันผล", tone: "warning" },
-  { label: "กลับมารับบริการ", value: "5", helper: "ปิดเคสแล้ว", tone: "success" }
+  { label: "มาตามนัด", value: "12", helper: "นัดที่มาในวันนัด", tone: "success" },
+  { label: "กลับมารับบริการ", value: "5", helper: "เคสที่ยืนยันการกลับมาแล้ว", tone: "success" }
 ];

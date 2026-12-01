@@ -38,7 +38,8 @@ function thaiActivityType(value: string) {
     volunteer_visit: "มอบหมาย อสม. เยี่ยมบ้าน",
     medicine_counselling: "ให้คำปรึกษาเรื่องยา",
     health_material: "ให้สื่อสุขภาพ",
-    reschedule_clinic: "ประสานคลินิกนัดใหม่"
+    reschedule_clinic: "ประสานคลินิกนัดใหม่",
+    follow_up_recorded: "บันทึกผลติดตาม"
   };
   if ((NURSING_ACTIVITIES as readonly string[]).includes(value)) return value;
   return labels[value] ?? "กิจกรรมติดตาม";

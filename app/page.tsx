@@ -24,7 +24,7 @@ export default async function DashboardPage() {
         <div className="flow-line" />
         <div className="flow-step"><span><UserRoundCheck /></span><div><strong>นัดใหม่</strong><small>{stats[2]?.value ?? "—"} ราย</small></div></div>
         <div className="flow-line" />
-        <div className="flow-step"><span><CheckCircle2 /></span><div><strong>กลับมาจริง</strong><small>{stats[3]?.value ?? "—"} ราย</small></div></div>
+        <div className="flow-step"><span><CheckCircle2 /></span><div><strong>กลับมาจริง</strong><small>{stats.find((stat) => stat.label === "กลับมารับบริการ")?.value ?? "—"} เคส</small></div></div>
       </section>
     </div>
   </div>;

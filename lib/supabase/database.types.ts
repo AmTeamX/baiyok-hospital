@@ -811,6 +811,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      mark_today_appointment_arrived: {
+        Args: { p_appointment_id: string; p_actor_id: string }
+        Returns: boolean
+      }
+      dashboard_follow_up_counts: {
+        Args: never
+        Returns: { tracked: number; rescheduled: number; returned: number; attended_on_date: number }[]
+      }
       create_case: {
         Args: { p_appointment_id: string; p_volunteer_id: string | null; p_priority: string; p_note: string | null; p_actor_id: string }
         Returns: Json
