@@ -29,6 +29,7 @@ export type FollowUpDetail = {
   closedAt: string | null;
   returnedConfirmedAt: string | null;
   newAppointmentId: string | null;
+  newAppointmentAt?: string | null;
   appointment: {
     id: string;
     appointmentAt: string;

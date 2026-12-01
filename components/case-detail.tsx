@@ -39,6 +39,7 @@ function thaiActivityType(value: string) {
     medicine_counselling: "ให้คำปรึกษาเรื่องยา",
     health_material: "ให้สื่อสุขภาพ",
     reschedule_clinic: "ประสานคลินิกนัดใหม่",
+    rescheduled: "สร้างนัดใหม่",
     follow_up_recorded: "บันทึกผลติดตาม"
   };
   if ((NURSING_ACTIVITIES as readonly string[]).includes(value)) return value;
@@ -72,6 +73,9 @@ export function CaseDetail({ id }: { id: string }) {
   const [adding, setAdding] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   const [activityError, setActivityError] = useState("");
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [rescheduling, setRescheduling] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState("");
 
   const [volunteers, setVolunteers] = useState<Array<{ id: string; full_name: string; active: boolean }>>([]);
   const [selectedVolunteer, setSelectedVolunteer] = useState("");
@@ -149,6 +153,37 @@ export function CaseDetail({ id }: { id: string }) {
       setSaveError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function createReplacement(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!detail || rescheduling) return;
+    const value = new FormData(event.currentTarget).get("appointmentAt");
+    const appointmentAt = new Date(`${value}:00+07:00`);
+    if (!Number.isFinite(appointmentAt.getTime()) || appointmentAt.getTime() <= Date.now()) {
+      setRescheduleError("กรุณาเลือกวันและเวลาในอนาคต");
+      return;
+    }
+    setRescheduling(true);
+    setRescheduleError("");
+    try {
+      const response = await fetch(`/api/follow-ups/${detail.id}/reschedule`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ appointment_at: appointmentAt.toISOString(), priority: detail.priority })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.new_appointment_id) {
+        setRescheduleError(result.error ?? "บันทึกนัดใหม่ไม่สำเร็จ");
+        return;
+      }
+      setRescheduleOpen(false);
+      await load();
+    } catch {
+      setRescheduleError("เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่");
+    } finally {
+      setRescheduling(false);
     }
   }
 
@@ -239,12 +274,16 @@ export function CaseDetail({ id }: { id: string }) {
           <h2>ข้อมูลนัดและสาเหตุ</h2>
           <dl>
             <div><dt>วันนัดเดิม</dt><dd>{thaiDateTime(detail.appointment.appointmentAt)}</dd></div>
+            {detail.newAppointmentId && <div><dt>วันนัดใหม่</dt><dd>{thaiDateTime(detail.newAppointmentAt ?? null)}</dd></div>}
             <div><dt>คลินิก</dt><dd>{detail.appointment.clinic}</dd></div>
             <div><dt>สาเหตุที่ขาดนัด</dt><dd>{detail.missedReason ?? "รอประเมิน"}</dd></div>
             <div><dt>ผู้รับผิดชอบ</dt><dd>{detail.assigneeName ?? "ยังไม่มอบหมาย"}</dd></div>
             <div><dt>ความเร่งด่วน</dt><dd>{PRIORITY_LABEL[detail.priority]}</dd></div>
             <div><dt>หลักฐานปิดเคส</dt><dd>{detail.closureReason ?? (detail.returnedConfirmedAt ? `กลับมารับบริการเมื่อ ${thaiDateTime(detail.returnedConfirmedAt)}` : "ยังไม่มี")}</dd></div>
           </dl>
+          {!detail.newAppointmentId && !["returned", "closed"].includes(detail.status) && !["attended", "cancelled"].includes(detail.appointment.status) && (
+            <button className="button secondary" type="button" onClick={() => { setRescheduleError(""); setRescheduleOpen(true); }}>สร้างนัดใหม่</button>
+          )}
         </section>
 
         <section className="panel case-edit" hidden={view !== "record"}>
@@ -324,6 +363,16 @@ export function CaseDetail({ id }: { id: string }) {
           </ol>
         )}
       </section>
+      <Modal open={rescheduleOpen} onClose={() => { if (!rescheduling) setRescheduleOpen(false); }} title="สร้างนัดใหม่" description={`นัดใหม่ที่ ${detail.appointment.clinic} จะผูกกับเคสนี้`} size="sm">
+        <form onSubmit={createReplacement} className="case-form">
+          {rescheduleError && <p className="form-error" role="alert">{rescheduleError}</p>}
+          <label className="field"><span>วันและเวลานัดใหม่ (เวลาไทย)</span><input name="appointmentAt" type="datetime-local" required autoFocus /></label>
+          <div className="modal-actions">
+            <button className="button secondary" type="button" disabled={rescheduling} onClick={() => setRescheduleOpen(false)}>ยกเลิก</button>
+            <button className="button primary" type="submit" disabled={rescheduling}>{rescheduling ? "กำลังบันทึก…" : "บันทึกนัดใหม่"}</button>
+          </div>
+        </form>
+      </Modal>
       <Modal open={activityOpen} onClose={() => { if (!adding) setActivityOpen(false); }} title="เพิ่มกิจกรรมติดตาม" description="บันทึกการติดต่อและสิ่งที่ได้ดำเนินการ" size="sm">
         <form onSubmit={addActivity} className="case-form">
           {activityError && <p className="form-error" role="alert">{activityError}</p>}

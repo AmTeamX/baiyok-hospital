@@ -40,6 +40,10 @@ async function getFollowUpDetail(supabase: ReturnType<typeof createAdminClient>,
   const patient = Array.isArray(relatedPatient) ? relatedPatient[0] ?? null : relatedPatient ?? null;
   if (patient?.service_unit_id !== serviceUnitId) return null;
 
+  const { data: replacement } = followUp.new_appointment_id
+    ? await supabase.from("appointments").select("appointment_at").eq("id", followUp.new_appointment_id).eq("patient_id", patient.id).maybeSingle()
+    : { data: null };
+
   const { data: links } = await supabase
     .from("line_account_links")
     .select("status, line_account_id, line_accounts(display_name)")
@@ -75,6 +79,7 @@ async function getFollowUpDetail(supabase: ReturnType<typeof createAdminClient>,
     closedAt: followUp.closed_at,
     returnedConfirmedAt: followUp.returned_confirmed_at,
     newAppointmentId: followUp.new_appointment_id,
+    newAppointmentAt: replacement?.appointment_at ?? null,
     appointment: {
       id: appointment?.id ?? followUp.appointment_id,
       appointmentAt: appointment?.appointment_at ?? "",
