@@ -22,6 +22,15 @@ function serviceResultRequest(csv: string) {
   return request as unknown as Request;
 }
 
+function appointmentRequest(csv: string) {
+  const file = new File([csv], "appointments.csv", { type: "text/csv" });
+  const formData = {
+    get: (key: string) => (key === "kind" ? "appointments" : key === "file" ? file : null)
+  };
+  const request = { formData: () => Promise.resolve(formData) };
+  return request as unknown as Request;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.hasSupabaseAdmin.mockReturnValue(true);
@@ -67,5 +76,21 @@ describe("POST /api/import/commit (service results)", () => {
     const response = await POST(serviceResultRequest("hn,service_date,clinic,service_result\n001,2026-02-01,ความดัน,มาแล้ว\n"));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ matched: 0, unmatched: 1, ambiguous: 1 });
+  });
+});
+
+describe("POST /api/import/commit (appointments)", () => {
+  it("detects missed appointments immediately after committing the import", async () => {
+    mocks.requireClinicalStaff.mockResolvedValue({ mode: "authenticated", userId: actorId, serviceUnitId: "unit-1" });
+    const rpc = vi.fn()
+      .mockResolvedValueOnce({ data: { batch_id: "b1", idempotent: false, rows: 1, attended: 0 }, error: null })
+      .mockResolvedValueOnce({ data: { marked: 1, follow_ups_created: 1 }, error: null });
+    mocks.createAdminClient.mockReturnValue({ rpc });
+
+    const response = await POST(appointmentRequest("hn,full_name,appointment_date,appointment_time,clinic\n001,คนไข้ หนึ่ง,2026-01-01,08:30,ความดัน\n"));
+
+    expect(response.status).toBe(200);
+    expect(rpc).toHaveBeenNthCalledWith(1, "commit_import_batch", expect.objectContaining({ p_kind: "appointments" }));
+    expect(rpc).toHaveBeenNthCalledWith(2, "mark_missed_appointments");
   });
 });

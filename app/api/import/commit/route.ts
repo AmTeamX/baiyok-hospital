@@ -45,6 +45,8 @@ export async function POST(request: Request) {
         p_rows: rows
       });
       if (error) throw error;
+      const { error: missedError } = await supabase.rpc("mark_missed_appointments");
+      if (missedError) throw missedError;
       const result = data as { batch_id: string; idempotent?: boolean; rows?: number; attended?: number };
       return NextResponse.json({ ok: true, batchId: result.batch_id, idempotent: result.idempotent ?? false, rows: parsed.totalRows, valid: parsed.validRows, invalid: 0, attended: result.attended ?? 0, kind });
     }
